@@ -20,6 +20,28 @@ Neither gets warnings about hanging pieces, and neither searches ahead: one look
 3. Choices are made on the validation set. The 200 test positions are scored once per
    candidate, by `scripts/final_score.py`, which refuses to run twice.
 
+## Pilot, 28 December 2026
+
+Scores on the 999 validation positions: average winning chance thrown away, and share of
+blunders (15 points or more). One RTX 4050 laptop card, same loss and data for both.
+
+| | training | positions seen | a second | peak memory | lost | blunders |
+|---|---|---|---|---|---|---|
+| random moves | | | | | 22.7 | 53.4% |
+| "careful" script from post 1 | | | | | 9.4 | 20.1% |
+| A: LFM3 1.7B + LoRA | 5 min | 2,048 | 7 | 4.4 GB | 17.8 | 41.2% |
+| A: LFM3 1.7B + LoRA | 15 min | 6,096 | 7 | 4.4 GB | 17.0 | 40.8% |
+| B: from scratch, 6.6M, fixed geometry | 5 min | 907,776 | 3,100 | 2.9 GB | 4.5 | 9.4% |
+| B: from scratch, geometry follows the position | 5 min | 624,128 | 2,500 | 3.2 GB | 4.3 | 8.3% |
+
+B won and trains overnight. The two versions of B are too close to call on validation alone;
+the second learned more from fewer positions. Per position seen, the language model learns
+far faster; it is the speed that decides. The validation set is slightly easier than the test
+set: random moves lose 22.7 here and 24.1 there.
+
+LFM3's weights (3.5 GB) were deleted after the pilot to save space. To train A again:
+`curl -L -o data/lfm3/model.safetensors https://huggingface.co/LiquidAI/LFM3-1.7B/resolve/main/model.safetensors`
+
 ## Data
 
 - **Lichess evaluations** (CC0): real positions, up to five best moves each, judged by Stockfish.
