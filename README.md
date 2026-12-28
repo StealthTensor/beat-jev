@@ -55,6 +55,10 @@ LFM3's weights (3.5 GB) were deleted after the pilot to save space. To train A a
 Post 1's own scoring code gives the same numbers for the same moves. A move takes about 5 ms on the
 graphics card and 16 ms on the processor (medians, one position at a time).
 
+The test set was judged by a quick Stockfish search (depth 9). Judged again at depth 16, the same moves
+hold 5.0% blunders and lose 2.6, so "3 to 5 in 100" is the fair way to say it. Post 1's players also look
+about two points worse under the deeper judge, and the order stays the same.
+
 Before scoring, the overlap test was run again on every training file, those labelled overnight included.
 
 What this does not show: the model only plays chess, and it was trained on Stockfish's verdicts and
@@ -66,6 +70,12 @@ judged by Stockfish. Part of its training data is made the same way as the test 
 - **Own sloppy games**: like the test set, 20-50% random moves, every legal move judged at depth 6.
 - **Validation**: 999 positions from 363 new games, made exactly like the test set (depth 9).
 
+## Matches
+
+`match/` plays a finished model against Jev and post 1's scripts, with post 1's rules and openings. It
+needs [jev-vs-slm](https://github.com/StealthTensor/jev-vs-slm) next door. Nothing in it is used for
+training, and `tests/test_rules.py` checks that the training code never imports it.
+
 ## Run
 
 ```bash
@@ -74,6 +84,7 @@ judged by Stockfish. Part of its training data is made the same way as the test 
 .venv/bin/python -m scripts.get_lichess --file data/raw/data_0000.parquet
 scripts/overnight.sh NAME --minutes 300 --until 05:15      # resumes, waits for power and the graphics card
 .venv/bin/python -m scripts.final_score NAME               # once
+.venv/bin/python -m match.play NAME careful                 # or greedy, random, jev-described, jev-facts
 OMP_NUM_THREADS=1 .venv/bin/python -m pytest
 ```
 
