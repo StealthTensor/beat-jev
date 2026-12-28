@@ -43,6 +43,23 @@ set: random moves lose 22.7 here and 24.1 there.
 LFM3's weights (3.5 GB) were deleted after the pilot to save space. To train A again:
 `curl -L -o data/lfm3/model.safetensors https://huggingface.co/LiquidAI/LFM3-1.7B/resolve/main/model.safetensors`
 
+## Overnight run, 29 December 2026
+
+`night1`: 7.4 million weights, 5.5 hours on the laptop card, 57 million positions drawn from the training files.
+
+| | positions | lost (95% range) | blunders (95% range) |
+|---|---|---|---|
+| validation | 999 | 1.89 | 2.5% |
+| **post 1's test set, scored once** | 200 | **2.3** (1.6 to 3.1) | **3%** (1% to 5.5%) |
+
+Post 1's own scoring code gives the same numbers for the same moves. A move takes about 5 ms on the
+graphics card and 16 ms on the processor (medians, one position at a time).
+
+Before scoring, the overlap test was run again on every training file, those labelled overnight included.
+
+What this does not show: the model only plays chess, and it was trained on Stockfish's verdicts and
+judged by Stockfish. Part of its training data is made the same way as the test set.
+
 ## Data
 
 - **Lichess evaluations** (CC0): real positions, up to five best moves each, judged by Stockfish.
