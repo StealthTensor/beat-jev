@@ -75,9 +75,10 @@ def test_the_learning_rate_rises_holds_and_falls():
     assert learning.rate(0) == 0.01 and learning.rate(0.3) == 1.0 and learning.rate(1.0) == 0.01
 
 
-def test_the_small_model_can_learn_one_position():
+@pytest.mark.parametrize("patterns", [0, 4])
+def test_the_small_model_can_learn_one_position(patterns):
     torch.manual_seed(0)
-    model = BoardModel(Shape(32, 2, 2))
+    model = BoardModel(Shape(32, 2, 2, patterns))
     squares, state = torch.randint(0, 13, (4, 64)), torch.tensor([[1, 0, 1, 0, 8]] * 4)
     batch = Batch(squares, state, torch.tensor([[5, 9]] * 4), torch.tensor([[90.0, 10.0]] * 4), torch.ones(4, 2, dtype=torch.bool))
     first = learning.loss(*model(squares, state), batch).item()

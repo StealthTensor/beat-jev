@@ -30,9 +30,10 @@ class LanguageModel(nn.Module):
         words = AutoTokenizer.from_pretrained(folder)
         body = AutoModelForCausalLM.from_pretrained(folder, dtype=torch.bfloat16, attn_implementation="sdpa").model
         if checkpointing:  # less memory, more computing
-            body.gradient_checkpointing_enable({"use_reentrant": False})
+            body.activation_checkpointing_enable({"use_reentrant": False})
             body.enable_input_require_grads()
         self.body = get_peft_model(body, LoraConfig(r=rank, lora_alpha=2 * rank, target_modules=LORA_LAYERS))
+        self.body.train()  # models load in evaluation mode, where the memory saving is switched off
         self.head = MoveHead(body.config.hidden_size)
         self.norm = nn.RMSNorm(body.config.hidden_size)
 

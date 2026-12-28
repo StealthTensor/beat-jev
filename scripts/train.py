@@ -36,13 +36,21 @@ NOT_NOW = 75
 
 def build(options: argparse.Namespace) -> torch.nn.Module:
     if options.kind == "board":
-        return BoardModel(Shape(options.width, options.layers, options.heads))
+        return BoardModel(Shape(options.width, options.layers, options.heads, options.patterns))
     from beat.language_model import LanguageModel
     return LanguageModel(ROOT / options.weights)
 
 
 def trained_weights(model: torch.nn.Module) -> dict[str, torch.Tensor]:
     return {name: p.detach() for name, p in model.named_parameters() if p.requires_grad}
+
+
+def load_finished(name: str) -> tuple[torch.nn.Module, float]:
+    """The averaged model of a run, ready to choose moves, and how many minutes it trained."""
+    saved = torch.load(ROOT / "runs" / name / "checkpoint.pt", map_location="cpu", weights_only=True)
+    model = build(argparse.Namespace(**saved["options"]))
+    model.load_state_dict(saved["average"], strict=False)
+    return model.cuda().eval(), saved["seconds"] / 60
 
 
 class Run:
@@ -121,7 +129,7 @@ def train(run: Run) -> int:
     stopping = []
     for name in (signal.SIGTERM, signal.SIGINT):
         signal.signal(name, lambda *_: stopping.append(True))
-    sources = {ROOT / "data/lichess": 1 - options.own_share, ROOT / "data/games": options.own_share}
+    sources = {ROOT / "data/lichess": 1.0, ROOT / "data/games": options.own_weight}
     clock = looked = saved = reported = time.monotonic()
     recent, samples_before = [], run.samples
     code = 0
@@ -133,7 +141,8 @@ def train(run: Run) -> int:
         now = time.monotonic()
         run.seconds, clock = run.seconds + now - clock, now
         finished = run.seconds >= options.minutes * 60 or time.time() >= stop_at
-        if now - reported > options.report * 60 or finished:
+        side_work = now - reported > options.report * 60 or finished
+        if side_work:
             speed = (run.samples - samples_before) / (now - reported)
             run.report(torch.stack(recent).mean().item(), speed)
             recent, samples_before, reported = [], run.samples, time.monotonic()
@@ -143,10 +152,10 @@ def train(run: Run) -> int:
                 code = NOT_NOW
         if now - saved > SAVE_EVERY or finished or stopping or code:
             run.save()
-            saved = now
+            saved, side_work = now, True
         if finished or stopping or code:
             break
-        clock = time.monotonic() if now == saved else clock  # saving does not count as training
+        clock = time.monotonic() if side_work else clock  # scoring and saving are not training
     print("finished" if not (stopping or code) else "stopped early, progress saved", flush=True)
     return 143 if stopping else code
 
@@ -161,7 +170,8 @@ def main() -> None:
     parser.add_argument("--width", type=int, default=256)
     parser.add_argument("--layers", type=int, default=8)
     parser.add_argument("--heads", type=int, default=8)
-    parser.add_argument("--own-share", type=float, default=0.25, help="share of positions from our own sloppy games")
+    parser.add_argument("--patterns", type=int, default=0, help="attention maps that change with the position")
+    parser.add_argument("--own-weight", type=float, default=5, help="how much more often to show a position from our own sloppy games")
     parser.add_argument("--report", type=float, default=10, help="minutes between validation scores")
     parser.add_argument("--weights", default="data/lfm3")
     sys.exit(train(Run(parser.parse_args())))

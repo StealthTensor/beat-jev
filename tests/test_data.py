@@ -90,3 +90,12 @@ def test_castling_is_written_the_usual_way():
 def test_cut_off_positions_at_block_edges_are_dropped():
     rows = ROWS.with_columns(pl.col("fen").replace({"p b - -": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -"}))
     assert len(list(positions(rows))) == 1
+
+
+def test_a_heavier_folder_is_seen_more_often(tmp_path):
+    import random
+    board = encode_board(chess.Board())
+    for name, move, count in (("plain", 1, 300), ("own", 2, 100)):
+        shards.save(tmp_path / name / "a.npz", shards.build([(*board, {move: 50.0})] * count))
+    chunk = load_chunk({tmp_path / "plain": 1.0, tmp_path / "own": 3.0}, random.Random(0))
+    assert (chunk.moves == 1).sum() == 300 and (chunk.moves == 2).sum() == 100  # both used up, asked for equal parts

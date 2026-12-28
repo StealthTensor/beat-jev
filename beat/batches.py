@@ -30,34 +30,36 @@ class Batch:
         return len(self.squares)
 
 
-def pick_files(folder: Path, positions: int, rng: random.Random) -> list[Path]:
-    """Random files with roughly this many positions. New files are noticed as they appear."""
-    files = sorted(folder.glob("*.npz"))
-    rng.shuffle(files)
-    chosen, total = [], 0
-    for file in files:
-        if total >= positions:
-            break
-        chosen.append(file)
+def sizes(folder: Path) -> dict[Path, int]:
+    """Positions per file. New files are noticed as they appear."""
+    out = {}
+    for file in sorted(folder.glob("*.npz")):
         with np.load(file) as arrays:
-            total += len(arrays["count"])
-    return chosen
+            out[file] = len(arrays["count"])
+    return out
+
+
+def sample(files: dict[Path, int], wanted: int, rng: random.Random) -> shards.Shard:
+    """`wanted` random positions from a few random files."""
+    order = list(files)
+    rng.shuffle(order)
+    chosen: list[Path] = []
+    while order and sum(files[file] for file in chosen) < wanted:
+        chosen.append(order.pop())
+    joined = shards.join([shards.load(file) for file in chosen])
+    rows = np.zeros(len(joined), bool)
+    rows[np.random.default_rng(rng.getrandbits(32)).permutation(len(joined))[:wanted]] = True
+    return shards.keep(joined, rows)
 
 
 def load_chunk(sources: dict[Path, float], rng: random.Random) -> shards.Shard:
-    """Mix the folders in the given proportions, for example 70% Lichess and 30% own games."""
-    parts = []
-    for folder, share in sources.items():
-        files = pick_files(folder, int(CHUNK * share), rng) if share else []
-        if not files:
-            continue
-        joined = shards.join([shards.load(file) for file in files])
-        wanted = np.zeros(len(joined), bool)
-        wanted[np.random.default_rng(rng.getrandbits(32)).permutation(len(joined))[: int(CHUNK * share)]] = True
-        parts.append(shards.keep(joined, wanted))
-    if not parts:
+    """Mix the folders. With weights 1 and 5, a position in the second is seen 5 times as often."""
+    found = {folder: sizes(folder) for folder in sources}
+    pull = {folder: sources[folder] * sum(files.values()) for folder, files in found.items()}
+    total = sum(pull.values())
+    if not total:
         raise FileNotFoundError(f"no training files in {[str(folder) for folder in sources]}")
-    return shards.join(parts)
+    return shards.join([sample(found[folder], round(CHUNK * amount / total), rng) for folder, amount in pull.items() if amount])
 
 
 def mirror(batch: Batch, chosen: Tensor) -> Batch:

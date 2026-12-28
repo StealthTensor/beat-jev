@@ -15,6 +15,28 @@ class Shape:
     width: int = 256
     layers: int = 8
     heads: int = 8
+    patterns: int = 0  # 0: fixed attention geometry; more: geometry that changes with the position
+
+
+class Patterns(nn.Module):
+    """Lets the position decide which squares look at which, for example along an open diagonal.
+
+    A short summary of the board mixes a few learned 64 x 64 maps. The idea is the
+    "geometric attention bias" of Chessformer (arXiv 2605.19091).
+    """
+
+    def __init__(self, shape: Shape, squeezed: int = 4) -> None:
+        super().__init__()
+        self.heads = shape.heads
+        self.squeeze = nn.Linear(shape.width, squeezed, bias=False)
+        self.mix = nn.Linear(squeezed * SQUARES, shape.heads * shape.patterns)
+        self.maps = nn.Parameter(torch.randn(shape.patterns, SQUARES, SQUARES) * 0.1)
+        nn.init.zeros_(self.mix.weight)
+        nn.init.zeros_(self.mix.bias)
+
+    def forward(self, x: Tensor) -> Tensor:
+        mix = self.mix(F.silu(self.squeeze(x)).flatten(1)).unflatten(1, (self.heads, -1))
+        return (mix @ self.maps.flatten(1).to(mix.dtype)).unflatten(2, (SQUARES, SQUARES))
 
 
 class MoveHead(nn.Module):
@@ -46,13 +68,18 @@ class Block(nn.Module):
         self.q_norm, self.k_norm = nn.RMSNorm(width // self.heads), nn.RMSNorm(width // self.heads)
         # how much each head cares about each pair of squares, whatever stands on them
         self.geometry = nn.Parameter(torch.zeros(1, self.heads, SQUARES, SQUARES))
+        self.patterns = Patterns(shape) if shape.patterns else None
         self.up, self.down = nn.Linear(width, 2 * hidden, bias=False), nn.Linear(hidden, width, bias=False)
 
     def forward(self, x: Tensor) -> Tensor:
         batch, squares, width = x.shape
-        q, k, v = self.qkv(self.norm1(x)).view(batch, squares, 3, self.heads, -1).permute(2, 0, 3, 1, 4)
+        looked = self.norm1(x)
+        q, k, v = self.qkv(looked).view(batch, squares, 3, self.heads, -1).permute(2, 0, 3, 1, 4)
         q, k = self.q_norm(q).to(v.dtype), self.k_norm(k).to(v.dtype)
-        mixed = F.scaled_dot_product_attention(q, k, v, attn_mask=self.geometry.to(v.dtype))
+        geometry = self.geometry.to(v.dtype)
+        if self.patterns is not None:
+            geometry = geometry + self.patterns(looked).to(v.dtype)
+        mixed = F.scaled_dot_product_attention(q, k, v, attn_mask=geometry)
         x = x + self.out(mixed.transpose(1, 2).reshape(batch, squares, width))
         gate, value = self.up(self.norm2(x)).chunk(2, dim=-1)
         return x + self.down(F.silu(gate) * value)
