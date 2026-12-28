@@ -23,7 +23,8 @@ Neither gets warnings about hanging pieces, and neither searches ahead: one look
 ## Pilot, 28 December 2026
 
 Scores on the 999 validation positions: average winning chance thrown away, and share of
-blunders (15 points or more). One RTX 4050 laptop card, same loss and data for both.
+blunders (15 points or more). One RTX 4050 laptop card, same loss and the same two sources for both. The mix differed: A
+drew 25% from our own sloppy games, B about 5%.
 
 | | training | positions seen | a second | peak memory | lost | blunders |
 |---|---|---|---|---|---|---|
