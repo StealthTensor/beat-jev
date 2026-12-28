@@ -1,0 +1,19 @@
+[project]
+name = "beat-jev"
+version = "0.1.0"
+description = "Small chess models trained on a laptop to pick better moves than Jev"
+requires-python = ">=3.11,<3.12"
+dependencies = ["chess>=1.11", "numpy>=2", "torch>=2.13", "polars>=1.30"]
+
+[project.optional-dependencies]
+llm = ["transformers>=5.27", "peft>=0.18", "accelerate>=1.16"]
+
+[dependency-groups]
+dev = ["pytest>=9"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

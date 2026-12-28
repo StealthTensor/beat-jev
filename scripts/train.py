@@ -1,0 +1,171 @@
+"""Trains one candidate for a fixed number of minutes. Can be killed and started again.
+
+Usage: .venv/bin/python -m scripts.train board --name NAME --minutes 300 --until 05:15
+The learning rate follows the training time used so far, not a step count, so a slower
+computer still ends with a finished model. Exit code 75 means "not now": another job needs
+the graphics card or the laptop is on battery. Progress is saved and the same command
+continues later; scripts/overnight.sh does that by itself.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import os
+import signal
+import sys
+import time
+from pathlib import Path
+
+import torch
+
+from beat import learning
+from beat.batches import stream
+from beat.board_model import BoardModel, Shape
+from beat.clock import next_time
+from beat.gpu import others_busy
+from beat.power import plugged_in
+from beat.scoring import losses, prepare, summary
+from beat.validation import load_validation
+
+ROOT = Path(__file__).parent.parent
+SAVE_EVERY, LOOK_EVERY = 300, 20  # seconds
+SMOOTHING = 0.999  # we score a running average of the weights, which plays steadier
+NOT_NOW = 75
+
+
+def build(options: argparse.Namespace) -> torch.nn.Module:
+    if options.kind == "board":
+        return BoardModel(Shape(options.width, options.layers, options.heads))
+    from beat.language_model import LanguageModel
+    return LanguageModel(ROOT / options.weights)
+
+
+def trained_weights(model: torch.nn.Module) -> dict[str, torch.Tensor]:
+    return {name: p.detach() for name, p in model.named_parameters() if p.requires_grad}
+
+
+class Run:
+    def __init__(self, options: argparse.Namespace) -> None:
+        torch.manual_seed(0)
+        torch.set_float32_matmul_precision("high")
+        self.options, self.folder = options, ROOT / "runs" / options.name
+        self.folder.mkdir(parents=True, exist_ok=True)
+        self.model = build(options).cuda()
+        self.average = {name: p.clone() for name, p in trained_weights(self.model).items()}
+        self.optimisers = learning.optimisers(self.model, options.kind)
+        self.base_rates = [[group["lr"] for group in opt.param_groups] for opt in self.optimisers]
+        self.step, self.seconds, self.samples = 0, 0.0, 0
+        self.exam = prepare(load_validation(), "cuda")
+        self._resume()
+        self.fast = torch.compile(self.model) if options.kind == "board" else self.model
+
+    def _resume(self) -> None:
+        path = self.folder / "checkpoint.pt"
+        if not path.exists():
+            return
+        saved = torch.load(path, map_location="cuda", weights_only=True)
+        self.model.load_state_dict(saved["model"], strict=False)
+        self.average = saved["average"]
+        for opt, state in zip(self.optimisers, saved["optimisers"]):
+            opt.load_state_dict(state)
+        self.step, self.seconds, self.samples = saved["step"], saved["seconds"], saved["samples"]
+        print(f"continuing at step {self.step}, {self.seconds / 60:.0f} minutes in", flush=True)
+
+    def save(self) -> None:
+        draft = self.folder / "checkpoint.tmp"
+        torch.save({"model": trained_weights(self.model), "average": self.average, "step": self.step,
+                    "optimisers": [opt.state_dict() for opt in self.optimisers], "seconds": self.seconds,
+                    "samples": self.samples, "options": vars(self.options)}, draft)
+        os.replace(draft, self.folder / "checkpoint.pt")
+
+    def validate(self) -> dict[str, float]:
+        """Score the averaged weights on the validation set, never on the test set."""
+        now = {name: p.clone() for name, p in trained_weights(self.model).items()}
+        self.model.load_state_dict(self.average, strict=False)
+        with torch.autocast("cuda", torch.bfloat16):
+            result = summary(losses(self.model, self.exam, 250 if self.options.kind == "board" else 50))
+        self.model.load_state_dict(now, strict=False)
+        return result
+
+    def learn(self, batch) -> torch.Tensor:
+        share = learning.rate(self.seconds / (self.options.minutes * 60))
+        for opt, rates in zip(self.optimisers, self.base_rates):
+            for group, full in zip(opt.param_groups, rates):
+                group["lr"] = full * share
+        with torch.autocast("cuda", torch.bfloat16):
+            scores, value = self.fast(batch.squares, batch.state)
+        loss = learning.loss(scores, value, batch)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_([p for p in self.model.parameters() if p.requires_grad], 1.0)
+        for opt in self.optimisers:
+            opt.step()
+            opt.zero_grad(set_to_none=True)
+        smoothing = min(SMOOTHING, (1 + self.step) / (10 + self.step))
+        torch._foreach_lerp_(list(self.average.values()), list(trained_weights(self.model).values()), 1 - smoothing)
+        return loss.detach()
+
+    def report(self, loss: float, speed: float) -> None:
+        line = {"time": time.strftime("%T"), "step": self.step, "minutes": round(self.seconds / 60, 1),
+                "samples": self.samples, "per_second": round(speed), "train_loss": round(loss, 4),
+                "peak_vram_mb": torch.cuda.max_memory_allocated() // 2**20,
+                **{f"val_{name}": round(value, 2) for name, value in self.validate().items()}}
+        with (self.folder / "log.jsonl").open("a") as log:
+            log.write(json.dumps(line) + "\n")
+        print(json.dumps(line), flush=True)
+
+
+def train(run: Run) -> int:
+    options = run.options
+    stop_at = next_time(options.until) if options.until else float("inf")
+    stopping = []
+    for name in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(name, lambda *_: stopping.append(True))
+    sources = {ROOT / "data/lichess": 1 - options.own_share, ROOT / "data/games": options.own_share}
+    clock = looked = saved = reported = time.monotonic()
+    recent, samples_before = [], run.samples
+    code = 0
+    for batch in stream(sources, options.batch, "cuda", seed=run.step + 1):
+        recent.append(run.learn(batch))
+        run.step, run.samples = run.step + 1, run.samples + len(batch)
+        if run.step % 10 == 0:
+            recent[-1].item()  # wait for the card, so the clock is honest
+        now = time.monotonic()
+        run.seconds, clock = run.seconds + now - clock, now
+        finished = run.seconds >= options.minutes * 60 or time.time() >= stop_at
+        if now - reported > options.report * 60 or finished:
+            speed = (run.samples - samples_before) / (now - reported)
+            run.report(torch.stack(recent).mean().item(), speed)
+            recent, samples_before, reported = [], run.samples, time.monotonic()
+        if now - looked > LOOK_EVERY:
+            looked = now
+            if others_busy() or not plugged_in():
+                code = NOT_NOW
+        if now - saved > SAVE_EVERY or finished or stopping or code:
+            run.save()
+            saved = now
+        if finished or stopping or code:
+            break
+        clock = time.monotonic() if now == saved else clock  # saving does not count as training
+    print("finished" if not (stopping or code) else "stopped early, progress saved", flush=True)
+    return 143 if stopping else code
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("kind", choices=("board", "language"))
+    parser.add_argument("--name", required=True)
+    parser.add_argument("--minutes", type=float, required=True)
+    parser.add_argument("--until", help="stop at this time of day, whatever happens")
+    parser.add_argument("--batch", type=int, default=1024)
+    parser.add_argument("--width", type=int, default=256)
+    parser.add_argument("--layers", type=int, default=8)
+    parser.add_argument("--heads", type=int, default=8)
+    parser.add_argument("--own-share", type=float, default=0.25, help="share of positions from our own sloppy games")
+    parser.add_argument("--report", type=float, default=10, help="minutes between validation scores")
+    parser.add_argument("--weights", default="data/lfm3")
+    sys.exit(train(Run(parser.parse_args())))
+
+
+if __name__ == "__main__":
+    main()
