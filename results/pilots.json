@@ -1,0 +1,128 @@
+{
+ "b5-patterns": [
+  {
+   "time": "23:14:00",
+   "step": 433,
+   "minutes": 2.4,
+   "samples": 221696,
+   "per_second": 1539,
+   "train_loss": 3.6295,
+   "peak_vram_mb": 3154,
+   "val_loss": 5.66,
+   "val_blunders": 11.91,
+   "val_best": 44.74
+  },
+  {
+   "time": "23:16:23",
+   "step": 1158,
+   "minutes": 4.8,
+   "samples": 592896,
+   "per_second": 2577,
+   "train_loss": 2.5489,
+   "peak_vram_mb": 3156,
+   "val_loss": 4.37,
+   "val_blunders": 8.41,
+   "val_best": 48.65
+  },
+  {
+   "time": "23:16:37",
+   "step": 1219,
+   "minutes": 5.0,
+   "samples": 624128,
+   "per_second": 2429,
+   "train_loss": 2.3349,
+   "peak_vram_mb": 3156,
+   "val_loss": 4.34,
+   "val_blunders": 8.31,
+   "val_best": 48.65
+  }
+ ],
+ "b5-static": [
+  {
+   "time": "23:08:41",
+   "step": 809,
+   "minutes": 2.4,
+   "samples": 414208,
+   "per_second": 2875,
+   "train_loss": 3.7412,
+   "peak_vram_mb": 2882,
+   "val_loss": 6.58,
+   "val_blunders": 13.31,
+   "val_best": 40.74
+  },
+  {
+   "time": "23:11:06",
+   "step": 1699,
+   "minutes": 4.8,
+   "samples": 869888,
+   "per_second": 3163,
+   "train_loss": 2.6666,
+   "peak_vram_mb": 2882,
+   "val_loss": 4.5,
+   "val_blunders": 9.11,
+   "val_best": 47.45
+  },
+  {
+   "time": "23:11:18",
+   "step": 1773,
+   "minutes": 5.0,
+   "samples": 907776,
+   "per_second": 3124,
+   "train_loss": 2.455,
+   "peak_vram_mb": 2882,
+   "val_loss": 4.54,
+   "val_blunders": 9.41,
+   "val_best": 47.35
+  }
+ ],
+ "pilot-a": [
+  {
+   "time": "22:52:45",
+   "step": 128,
+   "minutes": 5.0,
+   "samples": 2048,
+   "per_second": 7,
+   "train_loss": 6.1704,
+   "peak_vram_mb": 4364,
+   "val_loss": 17.75,
+   "val_blunders": 41.24,
+   "val_best": 8.91
+  },
+  {
+   "time": "22:58:32",
+   "step": 254,
+   "minutes": 10.0,
+   "samples": 4064,
+   "per_second": 7,
+   "train_loss": 5.7294,
+   "peak_vram_mb": 4384,
+   "val_loss": 16.63,
+   "val_blunders": 39.54,
+   "val_best": 10.61
+  },
+  {
+   "time": "23:04:19",
+   "step": 380,
+   "minutes": 15.0,
+   "samples": 6080,
+   "per_second": 7,
+   "train_loss": 5.553,
+   "peak_vram_mb": 4384,
+   "val_loss": 16.99,
+   "val_blunders": 40.94,
+   "val_best": 10.61
+  },
+  {
+   "time": "23:05:08",
+   "step": 381,
+   "minutes": 15.0,
+   "samples": 6096,
+   "per_second": 8,
+   "train_loss": 5.0177,
+   "peak_vram_mb": 4384,
+   "val_loss": 17.0,
+   "val_blunders": 40.84,
+   "val_best": 10.61
+  }
+ ]
+}

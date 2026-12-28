@@ -47,10 +47,15 @@ def test_validation_positions_are_not_test_positions():
 @needs_test_set
 @pytest.mark.skipif(not FILES, reason="no training data yet")
 def test_no_training_file_holds_a_test_or_validation_position():
-    banned = overlap.forbidden(overlap.test_boards() + validation_boards())
-    checked = 0
+    """Checked twice: with the fingerprints, and square by square without them."""
+    boards = overlap.test_boards() + validation_boards()
+    banned, exact = overlap.forbidden(boards), shards.pack(as_arrays(boards)[0])
+    first_squares, whole = exact.view("<u8")[:, 0], {row.tobytes() for row in exact}
+    checked = similar = 0
     for file in FILES:
-        squares = shards.unpack(shards.load(file).squares)
-        assert overlap.allowed(squares, banned).all(), f"{file} holds a banned position"
-        checked += len(squares)
-    print(f"checked {checked} positions in {len(FILES)} files")
+        packed = shards.load(file).squares
+        assert overlap.allowed(shards.unpack(packed), banned).all(), f"{file} holds a banned position"
+        close = packed[np.isin(packed.view("<u8")[:, 0], first_squares)]
+        assert not any(row.tobytes() in whole for row in close), f"{file} holds a banned position"
+        checked, similar = checked + len(packed), similar + len(close)
+    print(f"checked {checked} positions in {len(FILES)} files, {similar} of them square by square")

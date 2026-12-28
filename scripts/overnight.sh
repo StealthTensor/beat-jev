@@ -3,6 +3,7 @@
 # card, and continues from the last checkpoint after any interruption.
 # Usage: scripts/overnight.sh NAME [options of scripts.train]
 set -u
+export OMP_NUM_THREADS=2
 cd "$(dirname "$0")/.."
 name=$1; shift
 mkdir -p "runs/$name"
