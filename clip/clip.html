@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1080">
+  <title>My model vs Jev, the clip</title>
+  <link rel="stylesheet" href="part2.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <section class="scene" id="score">
+    <p class="big"></p>
+    <div class="table"></div>
+    <div class="result"><div class="mine"><b></b><span>My model</span></div><div class="jev"><b></b><span>Jev</span></div></div>
+    <p class="small"></p>
+  </section>
+
+  <section class="scene" id="game">
+    <div class="player top">
+      <div class="line"><svg class="chip" viewBox="0 0 100 100"><use width="100" height="100"/></svg><h2>Jev</h2><p class="about">an AI that only picks from a list</p></div>
+      <p class="speech"><span class="who">Qwen, who lost to Jev: </span><span class="said"></span></p>
+    </div>
+    <div class="holder"><div class="board"></div><div class="banner"><p></p><span></span></div></div>
+    <div class="player bottom">
+      <div class="line"><svg class="chip" viewBox="0 0 100 100"><use width="100" height="100"/></svg><h2>My model</h2><p class="about">one night old</p><p class="odds"><b></b> win chance</p></div>
+      <ol class="options"></ol>
+    </div>
+  </section>
+
+  <section class="scene" id="versus">
+    <div class="field"><div class="half top"></div><div class="half bottom"></div></div>
+    <svg class="king top" viewBox="0 0 100 100"><use width="100" height="100"/></svg>
+    <svg class="king bottom" viewBox="0 0 100 100"><use width="100" height="100"/></svg>
+    <div class="duelist top"><h1>Jev</h1><p></p></div>
+    <div class="duelist bottom"><h1></h1><p></p></div>
+    <div class="vs">vs</div>
+  </section>
+
+  <section class="scene" id="learn">
+    <div class="stage"><div class="wall"></div></div>
+    <div class="cover"></div>
+    <p class="big"></p>
+    <p class="count"></p>
+    <p class="label"></p>
+    <p class="small"></p>
+  </section>
+
+  <section class="scene" id="race">
+    <p class="big"></p>
+    <p class="label"></p>
+    <div class="lanes"></div>
+    <p class="small"></p>
+  </section>
+  <script type="module" src="part2/clip.js"></script>
+</body>
+</html>
