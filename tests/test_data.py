@@ -34,7 +34,7 @@ def test_keep_drops_the_moves_too():
 
 
 def test_batches_line_up_moves_and_worth():
-    batch = OnDevice(small_shard(), "cpu").take(torch.tensor([1, 0]))
+    batch = OnDevice(shards.join([small_shard()]), "cpu").take(torch.tensor([1, 0]))
     assert batch.real.tolist() == [[True, False], [True, True]]
     assert batch.moves.tolist() == [[5, 0], [796, 1]]
     assert batch.worth[1].tolist() == pytest.approx([55.2, 10.0], abs=0.2)
@@ -141,3 +141,18 @@ def test_the_finished_part_of_a_download_can_be_read(tmp_path, monkeypatch):
     assert file.read_row_group(1).equals(pq.ParquetFile(whole).read_row_group(1))
     with pytest.raises(EOFError):
         file.read_row_group(2)
+
+
+def test_a_lichess_block_becomes_a_shard_without_banned_positions(tmp_path, monkeypatch):
+    start, after_e4 = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -"
+    fens = ["cut off", start, after_e4, "cut off too"]
+    rows = pl.DataFrame({"fen": fens, "line": ["e2e4", "e2e4 e7e5", "e7e5", "e2e4"], "depth": 20, "knodes": 5, "cp": 30, "mate": None},
+                        schema=ROWS.schema)
+    rows.write_parquet(tmp_path / "block.parquet")
+    monkeypatch.setattr(get_lichess, "OUT", tmp_path / "out")
+    monkeypatch.setattr(get_lichess.overlap, "test_boards", lambda: [chess.Board(after_e4 + " 0 1")])
+    monkeypatch.setattr(get_lichess, "validation_boards", lambda: [])
+    assert get_lichess.convert((tmp_path / "block.parquet", 0)) == 1
+    shard = shards.load(tmp_path / "out/block-0000.npz")
+    assert list(shard.moves) == [move_number("e2e4", True)]
+    assert shards.unpack(shard.squares)[0].tobytes() == encode_board(chess.Board())[0]
