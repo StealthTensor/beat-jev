@@ -1,6 +1,6 @@
 """How many of the positions the model faced in its matches were already in its training data?
 
-Usage: .venv/bin/python -m match.seen
+Usage: .venv/bin/python -m match.seen (needs the training files in data/, writes results/seen.json)
 A low share means the model won by judging new positions, not by remembering them.
 """
 from __future__ import annotations
@@ -18,7 +18,9 @@ from beat.encode import as_arrays
 from match.play import GAMES
 from match.post1 import OPENINGS, check_moves
 from scripts.make_games import DATA
+from scripts.train import ROOT
 
+OUT = ROOT / "results/seen.json"
 WORKERS = 4
 
 
@@ -38,6 +40,9 @@ def found_in(file: Path, wanted: np.ndarray) -> np.ndarray:
 
 
 def seen(files: list[Path], wanted: np.ndarray) -> np.ndarray:
+    """Which of the wanted fingerprints does any training file hold?"""
+    if not files:
+        raise FileNotFoundError(f"no training files in {DATA}")
     with ProcessPoolExecutor(WORKERS) as pool:
         parts = list(pool.map(found_in, files, [wanted] * len(files)))
     return np.any(parts, axis=0)
@@ -50,10 +55,13 @@ def main() -> None:
         groups = {**groups, game["opponent"]: [*groups.get(game["opponent"], []), *faced(game)]}
     boards = [board for group in groups.values() for board in group]
     known, start = seen(sorted(DATA.glob("*/*.npz")), overlap.fingerprints(as_arrays(boards)[0])), 0
+    counts = {}
     for name, group in groups.items():
         part = known[start:start + len(group)]
         start += len(group)
+        counts[name] = {"positions": len(part), "in_training_data": int(part.sum())}
         print(f"{name}: {part.sum()} of {len(part)} positions were in the training data ({100 * part.mean():.0f}%)")
+    OUT.write_text(json.dumps(counts, indent=1) + "\n")
 
 
 if __name__ == "__main__":

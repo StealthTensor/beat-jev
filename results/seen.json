@@ -1,0 +1,18 @@
+{
+ "careful": {
+  "positions": 278,
+  "in_training_data": 36
+ },
+ "greedy": {
+  "positions": 110,
+  "in_training_data": 12
+ },
+ "jev-described": {
+  "positions": 67,
+  "in_training_data": 18
+ },
+ "jev-facts": {
+  "positions": 121,
+  "in_training_data": 25
+ }
+}

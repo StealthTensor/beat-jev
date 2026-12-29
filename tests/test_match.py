@@ -1,4 +1,7 @@
+import json
+
 import chess
+import numpy as np
 import pytest
 import torch
 
@@ -70,3 +73,24 @@ def test_a_match_needs_no_graphics_card(tmp_path, monkeypatch, capsys):
     play.main()
     assert asked == ["cpu"]
     assert "2 games: model +2 =0 -0" in capsys.readouterr().out
+
+
+def test_looking_up_positions_without_training_files_says_so():
+    with pytest.raises(FileNotFoundError, match="no training files"):
+        seen.seen([], np.zeros(1, np.uint64))
+
+
+def test_the_count_of_known_positions_is_kept_for_the_readme(tmp_path, monkeypatch):
+    game = {"opponent": "random", "opening": "italian", "plies": []}
+    board = post1.check_moves(tuple(post1.OPENINGS["italian"].split()))
+    for _ in range(3):
+        move = next(iter(board.legal_moves)).uci()
+        game["plies"].append({"by": "model" if len(game["plies"]) != 1 else "opponent", "uci": move})
+        board.push_uci(move)
+    (tmp_path / "games").mkdir()
+    (tmp_path / "games/one.json").write_text(json.dumps(game))
+    monkeypatch.setattr(seen, "GAMES", tmp_path / "games")
+    monkeypatch.setattr(seen, "OUT", tmp_path / "seen.json")
+    monkeypatch.setattr(seen, "seen", lambda files, wanted: np.array([True, False]))
+    seen.main()
+    assert json.loads((tmp_path / "seen.json").read_text()) == {"random": {"positions": 2, "in_training_data": 1}}
