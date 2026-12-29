@@ -3,6 +3,7 @@ import random
 import chess
 import numpy as np
 import polars as pl
+import pyarrow.parquet as pq
 import pytest
 import torch
 
@@ -10,6 +11,7 @@ from beat import batches, shards
 from beat.batches import Batch, OnDevice, load_chunk, mirror, stream
 from beat.encode import encode_board, legal_numbers, move_number
 from beat.lichess import best_analysis, fix_castling, judged, positions
+from scripts import get_lichess
 
 
 def small_shard() -> shards.Shard:
@@ -118,3 +120,24 @@ def test_a_folder_too_small_to_get_a_share_is_left_out(tmp_path, monkeypatch):
     for name in ("big", "tiny"):
         shards.save(tmp_path / name / "a.npz", small_shard())
     assert len(load_chunk({tmp_path / "big": 1.0, tmp_path / "tiny": 0.001}, random.Random(0))) == 2
+
+
+def test_a_whole_download_needs_no_separate_tail(tmp_path):
+    ROWS.write_parquet(tmp_path / "data_0009.parquet")
+    file = get_lichess.open_file(tmp_path / "data_0009.parquet")
+    assert file.metadata.num_rows == len(ROWS)
+    assert get_lichess.end_of_block(file.metadata.row_group(0)) <= (tmp_path / "data_0009.parquet").stat().st_size
+
+
+def test_the_finished_part_of_a_download_can_be_read(tmp_path, monkeypatch):
+    whole, size = tmp_path / "whole.parquet", 20_000
+    rng = random.Random(0)
+    pl.DataFrame({"fen": [rng.randbytes(16).hex() for _ in range(3 * size)]}).write_parquet(whole, row_group_size=size)
+    data, blocks = whole.read_bytes(), pq.ParquetFile(whole).metadata
+    (tmp_path / "part.parquet").write_bytes(data[: get_lichess.end_of_block(blocks.row_group(1))])
+    (tmp_path / "part.tail").write_bytes(data[-100_000:])
+    monkeypatch.setattr(get_lichess, "FULL_SIZE", {"part": len(data)})
+    file = get_lichess.open_file(tmp_path / "part.parquet")
+    assert file.read_row_group(1).equals(pq.ParquetFile(whole).read_row_group(1))
+    with pytest.raises(EOFError):
+        file.read_row_group(2)

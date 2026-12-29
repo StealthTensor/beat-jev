@@ -1,7 +1,11 @@
-"""Turns the downloaded part of one Lichess evaluation file into training shards.
+"""Turns one file of the Lichess evaluation database into training shards.
 
 Usage: nice -n 19 .venv/bin/python -m scripts.get_lichess --file data/raw/data_0000.parquet
-Can be run again while the download continues: finished blocks are skipped.
+The files are at https://huggingface.co/datasets/Lichess/chess-position-evaluations/tree/main/data
+(2.2 GB each, licence CC0). Blocks that are done are skipped, so it can be stopped and run again.
+
+It can also start during the download, if the end of the file, which holds the list of blocks,
+is fetched first: curl -L -r -10000000 -o data/raw/data_0000.tail URL
 """
 from __future__ import annotations
 
@@ -27,7 +31,8 @@ COLUMNS = ["fen", "line", "depth", "knodes", "cp", "mate"]
 
 
 def open_file(path: Path) -> pq.ParquetFile:
-    return pq.ParquetFile(PartialFile(path, path.with_suffix(".tail"), FULL_SIZE[path.stem]))
+    tail = path.with_suffix(".tail")
+    return pq.ParquetFile(PartialFile(path, tail, FULL_SIZE[path.stem]) if tail.exists() else path)
 
 
 def end_of_block(meta: pq.RowGroupMetaData) -> int:
@@ -55,6 +60,7 @@ def main() -> None:
     todo = [(options.file, block) for block in range(meta.num_row_groups)
             if end_of_block(meta.row_group(block)) <= here
             and not (OUT / f"{options.file.stem}-{block:04d}.npz").exists()]
+    print(f"{len(todo)} of {meta.num_row_groups} blocks to do", flush=True)
     started, total = time.time(), 0
     with Pool(options.workers, maxtasksperchild=4) as pool:
         for done, count in enumerate(pool.imap_unordered(convert, todo), start=1):
