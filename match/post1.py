@@ -16,7 +16,7 @@ from arena.jev_client import JevLimit  # noqa: E402
 from arena.match import GameRecord, adjudicate, final_board, play_game, to_pgn  # noqa: E402
 from arena.players import CarefulPlayer, Decision, GreedyPlayer, JevPlayer, Player, RandomPlayer  # noqa: E402
 from arena.position import check_moves  # noqa: E402
-from arena.referee import BLUNDER, Referee  # noqa: E402
+from arena.referee import BLUNDER, MATE_SCORE, STOCKFISH, Referee, win_percent  # noqa: E402
 
 # its module is called "scripts" too, so it is loaded by path
 _spec = importlib.util.spec_from_file_location("post1_tournament", POST1 / "scripts/tournament.py")
