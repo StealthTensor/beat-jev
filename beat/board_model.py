@@ -1,4 +1,7 @@
-"""Candidate B: a small transformer that looks at the 64 squares and scores every move at once."""
+"""Candidate B: a small transformer that looks at the 64 squares and scores every move at once.
+
+The layers and the move head follow Pawn by Deven Joshi (https://huggingface.co/d3xvn/pawn, MIT licence).
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass
