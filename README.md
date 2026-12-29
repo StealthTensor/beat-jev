@@ -1,117 +1,131 @@
 # beat-jev
 
-Can a model trained on one laptop pick better chess moves than Jev? Pilot for post 3.
+**I trained a small chess model from zero, overnight, on my laptop. Then it played Jev 12 times and won all 12 games.**
 
-Two candidates, same data, same loss, same validation set:
+Jev is a hosted AI by TypeSafe AI. It doesn't write, it only picks from a list. [Part 1](https://github.com/StealthTensor/jev-vs-slm) tested how well it picks chess moves. This is part 2: can a model trained on one laptop pick better ones?
 
-| | what it is | how it answers |
-|---|---|---|
-| A `language` | LFM3 1.7B with LoRA, reads the board as text | a score for every move at once |
-| B `board` | a small transformer trained from scratch on the 64 squares | a score for every move at once |
+## The short version
 
-Neither gets warnings about hanging pieces, and neither searches ahead: one look, one move.
+- **At chess, yes.** The model, called `night1`, won 12 of 12 games against Jev, all by checkmate.
+- **It makes far fewer big mistakes.** On the 200 positions from part 1 it blunders on 3 to 5 in 100 moves. Jev blunders on 53 in 100, or 23 with a script that warns it about danger. `night1` gets no warnings.
+- **Chess is all it can do.** It has 7.4 million weights and learned for 5.5 hours from Stockfish, a very strong chess program. Jev can choose between options on all kinds of topics. For one narrow task with good examples, a small model of your own can be the better choice.
 
-## Rules
+A short film of the training night and one of the games is coming.
 
-1. Only Stockfish labels. Jev's answers are never used for training, for choosing a model or
-   for deciding when to stop. `tests/test_rules.py` checks that no code opens them.
-2. No test position, and no earlier position of the same games, is in the training or
-   validation data, colour-flipped copies included. `tests/test_overlap.py` checks every file.
-3. Choices are made on the validation set. The 200 test positions are scored once per
-   candidate, by `scripts/final_score.py`, which refuses to run twice.
+## Results
 
-## Pilot, 28 December 2026
-
-Scores on the 999 validation positions: average winning chance thrown away, and share of
-blunders (15 points or more). One RTX 4050 laptop card, same loss and the same two sources for both. The mix differed: A
-drew 25% from our own sloppy games, B about 5%.
-
-| | training | positions seen | a second | peak memory | lost | blunders |
-|---|---|---|---|---|---|---|
-| random moves | | | | | 22.7 | 53.4% |
-| "careful" script from post 1 | | | | | 9.4 | 20.1% |
-| A: LFM3 1.7B + LoRA | 5 min | 2,048 | 7 | 4.4 GB | 17.8 | 41.2% |
-| A: LFM3 1.7B + LoRA | 15 min | 6,096 | 7 | 4.4 GB | 17.0 | 40.8% |
-| B: from scratch, 6.6M, fixed geometry | 5 min | 907,776 | 3,100 | 2.9 GB | 4.5 | 9.4% |
-| B: from scratch, geometry follows the position | 5 min | 624,128 | 2,500 | 3.2 GB | 4.3 | 8.3% |
-
-B won and trains overnight. The two versions of B are too close to call on validation alone;
-the second learned more from fewer positions. Per position seen, the language model learns
-far faster; it is the speed that decides. The validation set is slightly easier than the test
-set: random moves lose 22.7 here and 24.1 there.
-
-LFM3's weights (3.5 GB) were deleted after the pilot to save space. To train A again:
-`curl -L -o data/lfm3/model.safetensors https://huggingface.co/LiquidAI/LFM3-1.7B/resolve/main/model.safetensors`
-
-## Overnight run, 29 December 2026
-
-`night1`: 7.4 million weights, 5.5 hours on the laptop card, 57 million positions drawn from the training files.
-
-| | positions | lost (95% range) | blunders (95% range) |
-|---|---|---|---|
-| validation | 999 | 1.89 | 2.5% |
-| **post 1's test set, scored once** | 200 | **2.3** (1.6 to 3.1) | **3%** (1% to 5.5%) |
-
-Post 1's own scoring code gives the same numbers for the same moves. A move takes about 5 ms on the
-graphics card and 16 ms on the processor (medians, one position at a time).
-
-The test set was judged by a quick Stockfish search (depth 9). Judged again at depth 16, the same moves
-hold 5.0% blunders and lose 2.6, so "3 to 5 in 100" is the fair way to say it. Post 1's players also look
-about two points worse under the deeper judge, and the order stays the same.
-
-Before scoring, the overlap test was run again on every training file, those labelled overnight included.
-
-What this does not show: the model only plays chess, and it was trained on Stockfish's verdicts and
-judged by Stockfish. Part of its training data is made the same way as the test set.
-
-## Data
-
-- **Lichess evaluations** (CC0): real positions, up to five best moves each, judged by Stockfish.
-- **Own sloppy games**: like the test set, 20-50% random moves, every legal move judged at depth 6.
-- **Validation**: 999 positions from 363 new games, made exactly like the test set (depth 9).
-
-## Matches
-
-`match/` plays a finished model against Jev and post 1's scripts, with post 1's rules and openings. It
-needs [jev-vs-slm](https://github.com/StealthTensor/jev-vs-slm) next door. Nothing in it is used for
-training, and `tests/test_rules.py` checks that the training code never imports it.
-
-`night1`, 29 December 2026:
+### Matches
 
 | Opponent | Games | Won | Drawn | Lost | `night1` blunders | Opponent's blunders |
 |---|---:|---:|---:|---:|---:|---:|
-| Jev (`jev-latest:free`), plain question | 6 | 6 | 0 | 0 | 0.0% | 12.5% |
-| Jev (`jev-latest:free`), with post 1's extra line | 6 | 6 | 0 | 0 | 0.8% | 3.4% |
-| Script "careful" (follows the extra line, no AI) | 16 | 15 | 1 | 0 | 1.1% | 7.0% |
-| Script "greedy" (biggest capture) | 8 | 8 | 0 | 0 | 0.0% | 7.5% |
+| **Jev**, plain question | 6 | 6 | 0 | 0 | 0.0% | 12.5% |
+| **Jev**, with part 1's extra line about danger | 6 | 6 | 0 | 0 | 0.8% | 3.4% |
+| *Script "careful": follows the extra line, no AI* | 16 | 15 | 1 | 0 | 1.1% | 7.0% |
+| *Script "greedy": takes the biggest piece* | 8 | 8 | 0 | 0 | 0.0% | 7.5% |
 
-Every win is a checkmate. The Jev games use three openings, each with both colours. `night1` never gets the
-extra line and doesn't look ahead. Blunders here are judged at depth 10, on the moves of these games, so they
-are not comparable with the 200 test positions.
+Played on 29 December 2026 with part 1's rules and openings. The games against Jev (`jev-latest:free`) use three openings, each with both colours. Every win is a checkmate. In the games against Jev, `night1` took about 11 ms per move on the laptop's processor.
 
-Is it only remembering? `match/seen.py` looks up every position the model faced: 43 of the 188 against Jev
-(23%) were in the training data. The other 145 were new to it. 12 games are enough to show who is stronger
-here, not by how much.
+Blunders here are counted on the moves of these games, by Stockfish at depth 10. They can't be compared with the table below.
 
-## Run
+### 200 positions, one move each
 
-```bash
-.venv/bin/python -m scripts.make_validation --count 1000   # already in results/
-.venv/bin/python -m scripts.make_games --workers 6 --until 05:00
-.venv/bin/python -m scripts.get_lichess --file data/raw/data_0000.parquet
-scripts/overnight.sh NAME --minutes 300 --until 05:15      # resumes, waits for power and the graphics card
-.venv/bin/python -m scripts.final_score NAME               # once
-.venv/bin/python -m match.play NAME careful                 # or greedy, random, jev-described, jev-facts
-.venv/bin/python -m match.seen                              # match positions it had trained on
-OMP_NUM_THREADS=1 .venv/bin/python -m pytest
+Stockfish says how much winning chance each move throws away compared with the best one, from 0 to 100. A **blunder** throws away 15 points or more. The ranges are 95% intervals. All rows except the first are from part 1.
+
+| Player | Blunders | Winning chance lost per move |
+|---|---:|---:|
+| **`night1`** | **3 to 5 in 100** | 2.3 (1.6 to 3.1) |
+| Jev, with the extra line | 23% | 9.0 (7.4 to 10.5) |
+| Jev, plain question | 53% | 23.1 (20.1 to 26.1) |
+| *Script "careful"* | 22% | 10.1 (8.6 to 11.6) |
+| *Random moves* | 59% | 24.1 (22.3 to 25.9) |
+
+**Why 3 to 5?** The table uses part 1's quick judge, Stockfish at depth 9. It finds 3.0% blunders for `night1` (95% interval 1.0% to 5.5%). Judged again at depth 16, the same moves hold 5.0% blunders and lose 2.6 points. Part 1's players also look about two points worse under the deeper judge, and the order stays the same. The deeper check was done once and only its totals were kept, so unlike the other numbers it can't be checked from [`results/`](results).
+
+The model was scored on these positions once, after training. The script that does it refuses to run twice for the same model.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph night [One night of training]
+    L["Lichess: 32 million positions<br>judged by Stockfish"] --> T[Training]
+    G["Own sloppy games: 1.2 million<br>positions judged by Stockfish"] --> T
+  end
+  T --> M["night1<br>7.4 million weights"]
+  P[Position] --> M
+  M -- "a score for every move" --> B["The best legal move<br>is played"]
 ```
 
-Progress is in `runs/NAME/log.jsonl`. Stop a run with `kill $(cat runs/NAME/pid)`; the same
-command continues it.
+- **One look, one move.** The model gets the 64 squares and gives every move a score. The legal move with the best score is played. It doesn't try out moves ahead and doesn't remember the game. A pawn that gets to the other side always becomes a queen.
+- **It always sees the board from its own side.** With Black to move, the board is turned and the colours are swapped, so there is only one kind of position to learn.
+- **It is a small transformer** with 8 layers. Which squares look at which depends on the position, for example along an open diagonal. That idea is from [Chessformer](https://arxiv.org/abs/2605.19091) ([`beat/board_model.py`](beat/board_model.py)).
 
-## Sources
+## How it was trained
 
-[Lichess evaluations](https://database.lichess.org/#evals) ·
-[LFM3 1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B) (LFM Open License v1.0) ·
-[Amortized planning with large-scale transformers](https://arxiv.org/abs/2402.04494) ·
-[Pawn](https://huggingface.co/d3xvn/pawn), whose recipe candidate B borrows from
+- **The lesson:** for every position, raise the scores of the good moves, in proportion to how good Stockfish says they are ([`beat/learning.py`](beat/learning.py)). It also learns to guess the chance of winning.
+- **The examples:** real positions from Lichess, with up to five judged moves each, and positions from sloppy games made for this project, with every legal move judged. The sloppy ones are shown about five times as often as their number alone would give.
+- **The night:** 57 million positions drawn in 5.5 hours, on an RTX 4050 laptop card with 6 GB.
+- **The checks on the way:** 999 validation positions from 363 other games, made like the test set. At the end it lost 1.89 points per move there, with 2.5% blunders by the quick judge.
+
+A short pilot chose this design over a fine-tuned language model, LFM3 1.7B: [`docs/pilot.md`](docs/pilot.md).
+
+Three rules, checked by tests:
+
+1. **Only Stockfish teaches.** Jev's answers are never used to train, to choose a model or to decide when to stop ([`tests/test_rules.py`](tests/test_rules.py)).
+2. **No test position is in the training data,** nor any earlier position of the same games, nor a copy with the colours swapped. The same goes for the validation positions ([`tests/test_overlap.py`](tests/test_overlap.py)).
+3. **Choices are made on the validation positions,** never on the test positions.
+
+## What this does not show
+
+- **By how much it is stronger.** 12 games are enough to show who is stronger here, not by how much.
+- **Anything besides chess.** This says nothing about Jev on other tasks.
+- **An independent judge.** Stockfish taught the model and Stockfish judges it. The games it won by checkmate don't depend on that.
+- **A fresh kind of test.** Part of the training data is made the same way as the test set, from sloppy games. Other positions could go worse.
+- **That every position was new to it.** Of the 188 positions it faced against Jev, 43 (23%) were in its training data. The other 145 were not.
+- **A chess rating.** It has only played the opponents above.
+
+## Run it
+
+You need Linux and [uv](https://docs.astral.sh/uv/). Playing works without a graphics card.
+
+```bash
+git clone https://github.com/StealthTensor/beat-jev && cd beat-jev
+uv sync --extra cpu                        # or --extra cuda, to train on an Nvidia card
+.venv/bin/python -m pytest                 # tests that need the training data, Stockfish or part 1 skip themselves
+```
+
+The trained weights are not published yet. With a model file in `models/`:
+
+```bash
+.venv/bin/python -m scripts.play                        # play against it in the terminal
+.venv/bin/python -m scripts.play --color black
+.venv/bin/python -m scripts.play --fen "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 4 4"
+```
+
+The last one prints its three best moves in that position and how sure it is of each.
+
+To train your own model in one night, follow [`docs/training.md`](docs/training.md).
+
+## What is where
+
+| Folder | |
+|---|---|
+| [`beat/`](beat) | The model, the training data and the scoring |
+| [`scripts/`](scripts) | Making the data, training, exporting and playing in the terminal |
+| [`match/`](match) | The games against Jev and the scripts. Needs [part 1](https://github.com/StealthTensor/jev-vs-slm) in the folder next to this one. |
+| [`results/`](results) | The validation positions, the scores and every game. It holds answers from Jev: don't train models on them, [TypeSafe's terms](https://typesafe.ai/legal/mca) forbid it. |
+| [`docs/`](docs) | The pilot, and how to train it yourself |
+| [`tests/`](tests) | Also check the numbers in this file against `results/` |
+
+In the code, part 1 is called "post 1".
+
+## Data, licences and credits
+
+- **Training data:** [Lichess evaluations](https://database.lichess.org/#evals) (CC0). The verdicts, there and in the project's own games, are by [Stockfish](https://stockfishchess.org).
+- **Design:** the attention patterns follow [Chessformer](https://arxiv.org/abs/2605.19091). The rest of the model and the training settings follow [Pawn](https://huggingface.co/d3xvn/pawn) by Deven Joshi (MIT licence), a chess model of under a million weights that is worth a look. Learning from Stockfish's scores without any search goes back to [Amortized Planning with Large-Scale Transformers](https://arxiv.org/abs/2402.04494).
+- **Tools:** chess rules by [python-chess](https://github.com/niklasf/python-chess), training with [PyTorch](https://pytorch.org).
+- **Pilot:** [LFM3 1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B) by Liquid AI (LFM Open License v1.0).
+
+Jev is by TypeSafe AI. This project is not connected to TypeSafe AI or to any of the others.
+
+The code is under the [GPL, version 3 or later](LICENSE), like python-chess.
