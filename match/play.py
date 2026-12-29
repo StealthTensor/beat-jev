@@ -87,7 +87,7 @@ def main() -> None:
     parser.add_argument("opponent", choices=[*JEV_STYLES, *SCRIPTED])
     parser.add_argument("--openings", type=int, default=3)
     options = parser.parse_args()
-    model = BoardPlayer(load_finished(options.name)[0], options.name)
+    model = BoardPlayer(load_finished(options.name, "cpu")[0], options.name)
     jobs = [(opening, white) for opening in list(OPENINGS)[: options.openings] for white in (True, False)]
     try:
         games = [saved_game(GAMES, model, options.opponent, *job, seed) for seed, job in enumerate(jobs)]

@@ -44,7 +44,7 @@ def test_games_are_scored_for_the_model_and_kept(tmp_path, monkeypatch):
     first = play.saved_game(tmp_path, model, "random", "italian", False, 3)
     assert first["modelColor"] == "black"
     assert first["score"] == {"0-1": 1.0, "1-0": 0.0, "1/2-1/2": 0.5}[first["result"]]
-    assert play.saved_game(tmp_path, None or model, "random", "italian", False, 99) == first  # read back, not replayed
+    assert play.saved_game(tmp_path, model, "random", "italian", False, 99) == first  # read back, not replayed
     assert "blunders model 0.0% / opponent 100.0%" in play.summary([first])
 
 
@@ -60,3 +60,13 @@ def test_positions_the_model_faced_are_looked_up_in_the_training_files(tmp_path)
         shards.save(tmp_path / f"{name}.npz", one)
     wanted = overlap.fingerprints(as_arrays([board, chess.Board("8/8/8/4k3/8/8/4K3/8 w - - 0 1")])[0])
     assert seen.seen(sorted(tmp_path.glob("*.npz")), wanted).tolist() == [True, False]
+
+
+def test_a_match_needs_no_graphics_card(tmp_path, monkeypatch, capsys):
+    asked = []
+    monkeypatch.setattr(play, "load_finished", lambda name, device: asked.append(device) or (Favours(0), 1.0))
+    monkeypatch.setattr(play, "saved_game", lambda *_: {"score": 1.0, "plies": []})
+    monkeypatch.setattr("sys.argv", ["play", "m", "random", "--openings", "1"])
+    play.main()
+    assert asked == ["cpu"]
+    assert "2 games: model +2 =0 -0" in capsys.readouterr().out
