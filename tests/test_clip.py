@@ -94,6 +94,6 @@ def test_the_saved_page_data_still_matches_the_results():
     assert saved["tiles"] == clip_data.tiles()
     assert saved["bars"] == clip_data.bars(*clip_data.saved_scores())
     assert saved["last"] == clip_data.last_time()
-    assert saved["deepCheck"] == json.loads(clip_data.DEEP.read_text())["blunders"]
+    assert saved["deepCheck"] == clip_data.deep_blunders()
     lines = json.loads(clip_data.CROWD.read_text())
     assert set(saved["crowd"].values()) <= {line for group in lines["lines"].values() for line in group}

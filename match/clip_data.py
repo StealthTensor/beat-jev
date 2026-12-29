@@ -18,12 +18,13 @@ import torch
 from beat import shards
 from beat.encode import MINE, SQUARES, THEIRS
 from beat.engine import win_percent
+from match.deep_check import OUT as DEEP_CHECK
 from match.play import GAMES
 from match.post1 import OPENINGS, POST1, Referee, check_moves
 from scripts.train import ROOT, build
 
 CLIP = ROOT / "clip"
-OUT, CROWD, DEEP = CLIP / "data.json", CLIP / "crowd.json", CLIP / "deep-check.json"
+OUT, CROWD = CLIP / "data.json", CLIP / "crowd.json"
 RUN = ROOT / "runs/night1"
 GROUPS = {"jev-described": "Jev", "jev-facts": "Jev, warned"}
 RIVALS = {"qwen-described": "Qwen3.5 4B", "jev_latest_free-described": "Jev", "jev_latest_free-facts": "Jev, warned about danger"}
@@ -161,6 +162,10 @@ def crowd() -> dict[str, str]:
     return {moment: saved["lines"][moment][seed] for moment, seed in saved["shown"].items()}
 
 
+def deep_blunders() -> float:
+    return json.loads(DEEP_CHECK.read_text())["players"]["night1"]["blunders"]
+
+
 def collect(game_id: str) -> dict[str, Any]:
     own, lichess = (sorted((ROOT / "data" / folder).glob("*.npz")) for folder in ("games", "lichess"))
     with Referee(depth=10) as referee:
@@ -168,7 +173,7 @@ def collect(game_id: str) -> dict[str, Any]:
                       lambda board: win_percent(referee.white_centipawns(board)) / 100)
     return {
         "id": game_id, "fight": shown, "tiles": tiles(), "last": last_time(), "bars": bars(*saved_scores()),
-        "deepCheck": json.loads(DEEP.read_text())["blunders"], "crowd": crowd(),
+        "deepCheck": deep_blunders(), "crowd": crowd(),
         "night": night([json.loads(line) for line in (RUN / "log.jsonl").read_text().splitlines()]),
         "lesson": lesson(shards.load(own[0]), untrained()), "wall": wall([own[1], *lichess[:3]], WALL),
     }

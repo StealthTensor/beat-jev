@@ -572,7 +572,7 @@
    "mistakes": 3.0
   }
  ],
- "deepCheck": 5.0,
+ "deepCheck": 4.5,
  "crowd": {
   "bishop": "Jev, sacrificing your bishop for a pawn? Really?",
   "queen": "Hey Jev, you traded a queen for nothing? Cute!",
