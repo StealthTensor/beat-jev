@@ -1,4 +1,4 @@
-"""Collects the validation scores of every run into results/pilots.json and prints them.
+"""Adds the validation scores of every run on this computer to results/pilots.json and prints them all.
 
 Usage: .venv/bin/python -m scripts.pilot_table
 """
@@ -10,8 +10,11 @@ from scripts.train import ROOT
 
 
 def main() -> None:
-    logs = {path.parent.name: [json.loads(line) for line in path.read_text().splitlines()] for path in sorted(ROOT.glob("runs/*/log.jsonl"))}
-    (ROOT / "results/pilots.json").write_text(json.dumps(logs, indent=1))
+    table = ROOT / "results/pilots.json"
+    kept = json.loads(table.read_text()) if table.exists() else {}
+    here = {path.parent.name: [json.loads(line) for line in path.read_text().splitlines()] for path in sorted(ROOT.glob("runs/*/log.jsonl"))}
+    logs = {**kept, **here}
+    table.write_text(json.dumps(logs, indent=1))
     print(f"{'run':14}{'minutes':>8}{'positions':>12}{'a second':>10}{'VRAM MB':>9}{'lost':>7}{'blunders':>10}{'best':>7}")
     for name, lines in logs.items():
         for row in lines:
