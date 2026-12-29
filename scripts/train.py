@@ -9,12 +9,12 @@ continues later; scripts/overnight.sh does that by itself.
 from __future__ import annotations
 
 import argparse
-import copy
 import json
 import os
 import signal
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 import torch
@@ -123,9 +123,19 @@ class Run:
         print(json.dumps(line), flush=True)
 
 
+def deadline(options: argparse.Namespace) -> float:
+    """When to stop whatever happens. Counted from the start of the job, so a restart keeps the same day."""
+    if not options.until:
+        return float("inf")
+    return next_time(options.until, datetime.fromtimestamp(options.started or time.time()))
+
+
 def train(run: Run) -> int:
     options = run.options
-    stop_at = next_time(options.until) if options.until else float("inf")
+    stop_at = deadline(options)
+    if run.seconds >= options.minutes * 60 or time.time() >= stop_at:
+        print("this run has had its time, nothing left to do", flush=True)
+        return 0
     stopping = []
     for name in (signal.SIGTERM, signal.SIGINT):
         signal.signal(name, lambda *_: stopping.append(True))
@@ -166,6 +176,7 @@ def main() -> None:
     parser.add_argument("--name", required=True)
     parser.add_argument("--minutes", type=float, required=True)
     parser.add_argument("--until", help="stop at this time of day, whatever happens")
+    parser.add_argument("--started", type=float, help="when the job first started, as a timestamp; overnight.sh fills this in")
     parser.add_argument("--batch", type=int, default=1024)
     parser.add_argument("--width", type=int, default=256)
     parser.add_argument("--layers", type=int, default=8)

@@ -10,10 +10,11 @@ mkdir -p "runs/$name"
 echo $$ > "runs/$name/pid"
 child=
 trap 'echo "$(date +%T) asked to stop"; [ -n "$child" ] && kill "$child" 2>/dev/null && wait "$child"; exit 143' TERM INT
+started=$(date +%s)
 failures=0
 while [ "$failures" -lt 5 ]; do
   .venv/bin/python -m scripts.wait_for_gpu & child=$!; wait "$child"
-  nice -n 5 .venv/bin/python -m scripts.train board --name "$name" "$@" & child=$!
+  nice -n 5 .venv/bin/python -m scripts.train board --name "$name" --started "$started" "$@" & child=$!
   wait "$child"; code=$?
   case $code in
     0) echo "$(date +%T) done"; exit 0 ;;
