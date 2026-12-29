@@ -88,6 +88,7 @@ class Block(nn.Module):
 class BoardModel(nn.Module):
     def __init__(self, shape: Shape = Shape()) -> None:
         super().__init__()
+        self.shape = shape
         self.piece = nn.Embedding(PIECES, shape.width)
         self.square = nn.Parameter(torch.randn(SQUARES, shape.width) * 0.02)
         self.castling = nn.Parameter(torch.zeros(4, shape.width))

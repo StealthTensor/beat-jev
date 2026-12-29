@@ -5,3 +5,6 @@ data/
 runs/
 *.pt
 clips/
+models/
+*.safetensors
+.coverage
