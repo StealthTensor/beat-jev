@@ -1,18 +1,37 @@
 [project]
 name = "beat-jev"
 version = "0.1.0"
-description = "Small chess models trained on a laptop to pick better moves than Jev"
+description = "A small chess model trained from scratch on one laptop, and its games against Jev"
+license = "GPL-3.0-or-later"
+readme = "README.md"
 requires-python = ">=3.11,<3.12"
-dependencies = ["chess>=1.11", "numpy>=2", "torch>=2.13", "polars>=1.30"]
+dependencies = [
+    "chess==2.1.0",
+    "numpy==2.4.6",
+    "polars==2.2.0",
+    "pyarrow==27.0.0",
+    "safetensors==0.8.0",
+]
 
 [project.optional-dependencies]
-llm = ["transformers>=5.27", "peft>=0.18", "accelerate>=1.16"]
+cpu = ["torch==2.13.0"]  # to play against the model and to run the tests
+cuda = ["torch==2.13.0"]  # to train
+pilot = ["transformers==5.27.1", "peft==0.22.0", "accelerate==1.16.0"]  # the language model of docs/pilot.md
 
 [dependency-groups]
-dev = ["pytest>=9"]
+dev = ["pytest==9.2.0", "pytest-cov==7.1.0"]
 
 [tool.uv]
 package = false
+conflicts = [[{ extra = "cpu" }, { extra = "cuda" }]]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", extra = "cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
