@@ -102,9 +102,10 @@ uv sync --extra cpu                        # or --extra cuda, to train on an Nvi
 .venv/bin/python -m pytest                 # tests that need the training data, Stockfish or part 1 skip themselves
 ```
 
-The trained weights are not published yet. With a model file in `models/`:
+Download the trained model (30 MB) and play:
 
 ```bash
+curl -L --create-dirs -o models/night1.safetensors https://github.com/StealthTensor/beat-jev/releases/download/v1.0/night1.safetensors
 .venv/bin/python -m scripts.play                        # play against it in the terminal
 .venv/bin/python -m scripts.play --color black
 .venv/bin/python -m scripts.play --fen "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 4 4"
@@ -136,4 +137,4 @@ In the code, part 1 is called "post 1".
 
 Jev is by TypeSafe AI. This project is not connected to TypeSafe AI or to any of the others.
 
-The code is under the [GPL, version 3 or later](LICENSE), like python-chess.
+The code and the model file are under the [GPL, version 3 or later](LICENSE), like python-chess.

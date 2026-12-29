@@ -28,7 +28,7 @@ def write(path: Path, model: BoardModel, about: dict[str, str]) -> None:
 def read(path: Path) -> BoardModel:
     """The model on the processor, ready to choose moves."""
     if not path.exists():
-        raise FileNotFoundError(f"no model at {path}; scripts/export_weights.py makes one from a finished run")
+        raise FileNotFoundError(f"no model at {path}; the README says where to download it, scripts/export_weights.py makes one from your own run")
     with safe_open(path, framework="pt") as file:
         about = file.metadata() or {}
     if "shape" not in about:
