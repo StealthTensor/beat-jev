@@ -27,9 +27,12 @@ def score_to_percent(kind: str, value: int) -> float:
 class Teacher:
     def __init__(self, depth: int, hash_mb: int = 16) -> None:
         self._depth = depth
-        self._engine = subprocess.Popen(
-            [str(STOCKFISH)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1
-        )
+        try:
+            self._engine = subprocess.Popen(
+                [str(STOCKFISH)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1
+            )
+        except FileNotFoundError as error:
+            raise FileNotFoundError(f"Stockfish is not at {STOCKFISH}; install it and set STOCKFISH to its path") from error
         self._send("uci", "setoption name Threads value 1", f"setoption name Hash value {hash_mb}",
                    f"setoption name MultiPV value {MOST_MOVES}", "isready")
         self._read_until("readyok")

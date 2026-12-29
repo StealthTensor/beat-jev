@@ -4,7 +4,7 @@ import chess
 import pytest
 import torch
 
-from beat import learning, scoring
+from beat import engine, learning, scoring
 from beat.batches import Batch
 from beat.board_model import BoardModel, Shape
 from beat.clock import next_time
@@ -46,6 +46,12 @@ def test_the_teacher_judges_every_move_and_sees_a_mate():
         worth = teacher.judge(board)
     assert len(worth) == board.legal_moves.count()
     assert max(worth, key=worth.get) == "a1a8"
+
+
+def test_a_missing_stockfish_says_how_to_get_it(tmp_path, monkeypatch):
+    monkeypatch.setattr(engine, "STOCKFISH", tmp_path / "stockfish")
+    with pytest.raises(FileNotFoundError, match="set STOCKFISH"):
+        engine.Teacher(depth=1)
 
 
 def favourite(move: int):
