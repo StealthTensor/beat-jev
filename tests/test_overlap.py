@@ -28,6 +28,11 @@ def test_catches_a_colour_flipped_copy_and_other_castling_rights():
     assert not overlap.allowed(squares, overlap.forbidden([board])).any()
 
 
+def test_says_how_to_get_a_missing_test_set(tmp_path):
+    with pytest.raises(FileNotFoundError, match="JEV_VS_SLM"):
+        overlap.test_boards(tmp_path / "positions.json")
+
+
 @needs_test_set
 def test_bans_all_200_positions_and_the_games_before_them():
     items = json.loads(overlap.TEST_SET.read_text())

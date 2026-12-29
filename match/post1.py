@@ -2,11 +2,10 @@
 from __future__ import annotations
 
 import importlib.util
-import os
 import sys
-from pathlib import Path
 
-POST1 = Path(os.environ.get("JEV_VS_SLM", Path(__file__).parent.parent.parent / "jev-vs-slm"))
+from beat.overlap import POST1
+
 if not (POST1 / "arena").is_dir():
     raise RuntimeError(f"post 1's code is not in {POST1}; clone github.com/StealthTensor/jev-vs-slm there or set JEV_VS_SLM")
 sys.path.append(str(POST1))

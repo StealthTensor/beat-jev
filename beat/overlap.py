@@ -6,6 +6,7 @@ passant are ignored on purpose, and so is a colour flip: that removes more, neve
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import chess
@@ -13,7 +14,8 @@ import numpy as np
 
 from beat.encode import SQUARES, as_arrays
 
-TEST_SET = Path(__file__).parent.parent.parent / "jev-vs-slm/results/positions.json"
+POST1 = Path(os.environ.get("JEV_VS_SLM", Path(__file__).parent.parent.parent / "jev-vs-slm"))
+TEST_SET = POST1 / "results/positions.json"
 _MIX = np.random.default_rng(20261228).integers(1, 2**63, SQUARES, dtype=np.uint64) | np.uint64(1)
 
 
@@ -35,6 +37,9 @@ def boards_along(moves: list[str]) -> list[chess.Board]:
 
 def test_boards(path: Path = TEST_SET) -> list[chess.Board]:
     """Every test position, and every earlier position of the games they come from."""
+    if not path.exists():
+        raise FileNotFoundError(f"the test set to keep out of the training data is not at {path}; "
+                                "clone github.com/StealthTensor/jev-vs-slm next to this folder or set JEV_VS_SLM")
     return [board for item in json.loads(path.read_text()) for board in boards_along(item["moves"])]
 
 
