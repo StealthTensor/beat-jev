@@ -1,0 +1,236 @@
+{
+ "model": "night1",
+ "opponent": "jev-facts",
+ "opening": "sicilian",
+ "modelColor": "white",
+ "jevModel": "jev-latest:free",
+ "result": "1-0",
+ "reason": "checkmate",
+ "score": 1.0,
+ "fullMoves": 11,
+ "plies": [
+  {
+   "by": "model",
+   "san": "Nxd4",
+   "uci": "f3d4",
+   "ms": 18.7,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Nxd4": 0.317,
+    "Qxd4": 0.1642,
+    "Bb5+": 0.1371,
+    "Bc4": 0.0688,
+    "c3": 0.0594
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Nf6",
+   "uci": "g8f6",
+   "ms": 445.2,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Nf6": 0.26,
+    "Nc6": 0.23,
+    "Qa5+": 0.19,
+    "d5": 0.14,
+    "Qb6": 0.06
+   }
+  },
+  {
+   "by": "model",
+   "san": "Nc3",
+   "uci": "b1c3",
+   "ms": 19.4,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Nc3": 0.3206,
+    "Bb5+": 0.1494,
+    "f3": 0.1373,
+    "Bd3": 0.1286,
+    "Qd3": 0.0653
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Nc6",
+   "uci": "b8c6",
+   "ms": 444.1,
+   "loss": 1.4,
+   "blunder": false,
+   "options": {
+    "Nc6": 0.27,
+    "Nxe4": 0.11,
+    "d5": 0.1,
+    "e6": 0.07,
+    "e5": 0.07
+   }
+  },
+  {
+   "by": "model",
+   "san": "Be3",
+   "uci": "c1e3",
+   "ms": 19.6,
+   "loss": 2.8,
+   "blunder": false,
+   "options": {
+    "Be3": 0.1614,
+    "Be2": 0.1286,
+    "Bg5": 0.1207,
+    "h3": 0.084,
+    "Bb5": 0.0788
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Nxd4",
+   "uci": "c6d4",
+   "ms": 394.9,
+   "loss": 7.6,
+   "blunder": false,
+   "options": {
+    "Nxd4": 0.41,
+    "Nxe4": 0.08,
+    "d5": 0.07,
+    "Be6": 0.06,
+    "Bg4": 0.05
+   }
+  },
+  {
+   "by": "model",
+   "san": "Qxd4",
+   "uci": "d1d4",
+   "ms": 18.6,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Qxd4": 0.7928,
+    "Bxd4": 0.207,
+    "e5": 0.0001,
+    "Nd5": 0.0,
+    "Bb5+": 0.0
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "d5",
+   "uci": "d6d5",
+   "ms": 394.3,
+   "loss": 26.0,
+   "blunder": true,
+   "options": {
+    "d5": 0.14,
+    "e6": 0.11,
+    "Nxe4": 0.1,
+    "Qb6": 0.08,
+    "Be6": 0.06
+   }
+  },
+  {
+   "by": "model",
+   "san": "O-O-O",
+   "uci": "e1c1",
+   "ms": 19.0,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "O-O-O": 0.3231,
+    "Nxd5": 0.1868,
+    "e5": 0.1545,
+    "Bb5+": 0.1502,
+    "exd5": 0.1251
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Nxe4",
+   "uci": "f6e4",
+   "ms": 441.3,
+   "loss": 9.0,
+   "blunder": false,
+   "options": {
+    "Nxe4": 0.48,
+    "dxe4": 0.07,
+    "Be6": 0.06,
+    "e6": 0.06,
+    "Qd7": 0.04
+   }
+  },
+  {
+   "by": "model",
+   "san": "Nxd5",
+   "uci": "c3d5",
+   "ms": 21.6,
+   "loss": 0.5,
+   "blunder": false,
+   "options": {
+    "Nxd5": 0.3624,
+    "Nxe4": 0.2441,
+    "Bb5+": 0.2419,
+    "Qxe4": 0.1147,
+    "Qxd5": 0.0175
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Nf6",
+   "uci": "e4f6",
+   "ms": 428.8,
+   "loss": 6.9,
+   "blunder": false,
+   "options": {
+    "Nf6": 0.39,
+    "Bf5": 0.29,
+    "Nd6": 0.12,
+    "f5": 0.06,
+    "Qxd5": 0.04
+   }
+  },
+  {
+   "by": "model",
+   "san": "Nxf6+",
+   "uci": "d5f6",
+   "ms": 18.7,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Nxf6+": 0.8364,
+    "Bb5+": 0.0806,
+    "Qa4+": 0.0297,
+    "Qe5": 0.0173,
+    "Qc3": 0.009
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "gxf6",
+   "uci": "g7f6",
+   "ms": 438.6,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "gxf6": 0.51,
+    "exf6": 0.49
+   }
+  },
+  {
+   "by": "model",
+   "san": "Qxd8#",
+   "uci": "d4d8",
+   "ms": 19.6,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Qxd8#": 0.7786,
+    "Bb5+": 0.1236,
+    "Qa4+": 0.0669,
+    "Qc5": 0.0059,
+    "Qe4": 0.005
+   }
+  }
+ ],
+ "pgn": "[Event \"Jev vs SLMs\"]\n[Site \"?\"]\n[Date \"2026.12.29\"]\n[Round \"?\"]\n[White \"night1\"]\n[Black \"Jev\"]\n[Result \"1-0\"]\n[Termination \"checkmate\"]\n\n1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 Nc6 6. Be3 Nxd4 7. Qxd4 d5 8. O-O-O Nxe4 9. Nxd5 Nf6 10. Nxf6+ gxf6 11. Qxd8# 1-0"
+}

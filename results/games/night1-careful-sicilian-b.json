@@ -1,0 +1,421 @@
+{
+ "model": "night1",
+ "opponent": "careful",
+ "opening": "sicilian",
+ "modelColor": "black",
+ "jevModel": null,
+ "result": "0-1",
+ "reason": "checkmate",
+ "score": 1.0,
+ "fullMoves": 21,
+ "plies": [
+  {
+   "by": "opponent",
+   "san": "Qxd4",
+   "uci": "d1d4",
+   "ms": 0.0,
+   "loss": 2.3,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "Nc6",
+   "uci": "b8c6",
+   "ms": 29.9,
+   "loss": 0.1,
+   "blunder": false,
+   "options": {
+    "Nc6": 0.2878,
+    "Nf6": 0.2313,
+    "a6": 0.1315,
+    "Bd7": 0.0803,
+    "e6": 0.0599
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Qc3",
+   "uci": "d4c3",
+   "ms": 0.0,
+   "loss": 1.8,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "Nf6",
+   "uci": "g8f6",
+   "ms": 25.8,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Nf6": 0.4904,
+    "Bd7": 0.1363,
+    "e5": 0.1129,
+    "a6": 0.1073,
+    "e6": 0.0483
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Ng5",
+   "uci": "f3g5",
+   "ms": 0.0,
+   "loss": 19.2,
+   "blunder": true,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "h6",
+   "uci": "h7h6",
+   "ms": 27.1,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "h6": 0.6013,
+    "e6": 0.1398,
+    "d5": 0.0803,
+    "e5": 0.0582,
+    "g6": 0.0504
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Qxc6+",
+   "uci": "c3c6",
+   "ms": 0.0,
+   "loss": 24.9,
+   "blunder": true,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "bxc6",
+   "uci": "b7c6",
+   "ms": 24.3,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "bxc6": 0.9941,
+    "Bd7": 0.0051,
+    "Nd7": 0.0006,
+    "Qd7": 0.0001
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Nxf7",
+   "uci": "g5f7",
+   "ms": 0.0,
+   "loss": 0.1,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "Kxf7",
+   "uci": "e8f7",
+   "ms": 26.7,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Kxf7": 0.6415,
+    "Qa5+": 0.1403,
+    "Qc7": 0.0877,
+    "Qb6": 0.0821,
+    "Qd7": 0.0259
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Bc4+",
+   "uci": "f1c4",
+   "ms": 0.0,
+   "loss": 1.7,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "d5",
+   "uci": "d6d5",
+   "ms": 23.7,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "d5": 0.6132,
+    "e6": 0.2138,
+    "Ke8": 0.0688,
+    "Be6": 0.0532,
+    "Kg6": 0.05
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "exd5",
+   "uci": "e4d5",
+   "ms": 0.0,
+   "loss": 0.4,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "cxd5",
+   "uci": "c6d5",
+   "ms": 25.5,
+   "loss": 0.3,
+   "blunder": false,
+   "options": {
+    "cxd5": 0.4179,
+    "Nxd5": 0.0673,
+    "e6": 0.0415,
+    "Ke8": 0.0337,
+    "Qa5+": 0.0262
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Bb5",
+   "uci": "c4b5",
+   "ms": 0.0,
+   "loss": 1.2,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "Qa5+",
+   "uci": "d8a5",
+   "ms": 18.3,
+   "loss": 0.7,
+   "blunder": false,
+   "options": {
+    "Qa5+": 0.0937,
+    "e5": 0.0809,
+    "Rb8": 0.0723,
+    "Qb6": 0.0607,
+    "e6": 0.0594
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Nc3",
+   "uci": "b1c3",
+   "ms": 0.0,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "d4",
+   "uci": "d5d4",
+   "ms": 18.2,
+   "loss": 0.3,
+   "blunder": false,
+   "options": {
+    "d4": 0.1731,
+    "a6": 0.0472,
+    "Rb8": 0.0438,
+    "e6": 0.0437,
+    "Ba6": 0.0423
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Bc4+",
+   "uci": "b5c4",
+   "ms": 0.0,
+   "loss": 0.5,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "e6",
+   "uci": "e7e6",
+   "ms": 19.3,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "e6": 0.4642,
+    "Be6": 0.1734,
+    "Ke8": 0.167,
+    "Kg6": 0.152,
+    "Nd5": 0.0404
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Bxe6+",
+   "uci": "c4e6",
+   "ms": 0.0,
+   "loss": 1.8,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "Bxe6",
+   "uci": "c8e6",
+   "ms": 20.4,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Bxe6": 0.73,
+    "Kxe6": 0.2097,
+    "Ke8": 0.0238,
+    "Kg6": 0.0228,
+    "Ke7": 0.0137
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Bxh6",
+   "uci": "c1h6",
+   "ms": 0.0,
+   "loss": 0.9,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "dxc3",
+   "uci": "d4c3",
+   "ms": 19.3,
+   "loss": 0.1,
+   "blunder": false,
+   "options": {
+    "dxc3": 0.411,
+    "Rxh6": 0.2164,
+    "Qe5+": 0.1121,
+    "gxh6": 0.0609,
+    "Bb4": 0.0161
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Bc1",
+   "uci": "h6c1",
+   "ms": 0.0,
+   "loss": 0.8,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "cxb2+",
+   "uci": "c3b2",
+   "ms": 21.7,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "cxb2+": 0.7608,
+    "Qe5+": 0.1052,
+    "Bc4": 0.0636,
+    "Qa6": 0.0192,
+    "Qb5": 0.0154
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "c3",
+   "uci": "c2c3",
+   "ms": 0.0,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "bxa1=Q",
+   "uci": "b2a1q",
+   "ms": 25.3,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "bxa1=Q": 0.4718,
+    "Qxc3+": 0.2979,
+    "Qe5+": 0.0364,
+    "bxc1=Q+": 0.0355,
+    "b1=Q": 0.0181
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Kd2",
+   "uci": "e1d2",
+   "ms": 0.0,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "Q5xc3+",
+   "uci": "a5c3",
+   "ms": 26.5,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Q5xc3+": 0.3885,
+    "Q1xc3+": 0.1659,
+    "Q1xa2+": 0.1425,
+    "Q5xa2+": 0.136,
+    "Rd8+": 0.0869
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Ke2",
+   "uci": "d2e2",
+   "ms": 0.0,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "Bc4+",
+   "uci": "e6c4",
+   "ms": 24.5,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Bc4+": 0.4712,
+    "Qxa2+": 0.2716,
+    "Qc4+": 0.0955,
+    "Bg4+": 0.0617,
+    "Qc2+": 0.0552
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Kd1",
+   "uci": "e2d1",
+   "ms": 0.0,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "Qaxc1#",
+   "uci": "a1c1",
+   "ms": 25.7,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Qaxc1#": 0.5028,
+    "Qcxc1#": 0.361,
+    "Rd8#": 0.056,
+    "Qd3+": 0.0412,
+    "Rxh2": 0.0076
+   }
+  }
+ ],
+ "pgn": "[Event \"Jev vs SLMs\"]\n[Site \"?\"]\n[Date \"2026.12.29\"]\n[Round \"?\"]\n[White \"Careful\"]\n[Black \"night1\"]\n[Result \"0-1\"]\n[Termination \"checkmate\"]\n\n1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Qxd4 Nc6 5. Qc3 Nf6 6. Ng5 h6 7. Qxc6+ bxc6 8. Nxf7 Kxf7 9. Bc4+ d5 10. exd5 cxd5 11. Bb5 Qa5+ 12. Nc3 d4 13. Bc4+ e6 14. Bxe6+ Bxe6 15. Bxh6 dxc3 16. Bc1 cxb2+ 17. c3 bxa1=Q 18. Kd2 Q5xc3+ 19. Ke2 Bc4+ 20. Kd1 Qaxc1# 0-1"
+}

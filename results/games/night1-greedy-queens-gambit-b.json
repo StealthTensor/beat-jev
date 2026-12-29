@@ -1,0 +1,182 @@
+{
+ "model": "night1",
+ "opponent": "greedy",
+ "opening": "queens-gambit",
+ "modelColor": "black",
+ "jevModel": null,
+ "result": "0-1",
+ "reason": "checkmate",
+ "score": 1.0,
+ "fullMoves": 11,
+ "plies": [
+  {
+   "by": "opponent",
+   "san": "Nxd5",
+   "uci": "c3d5",
+   "ms": 0.0,
+   "loss": 44.1,
+   "blunder": true,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "exd5",
+   "uci": "e6d5",
+   "ms": 30.2,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "exd5": 0.992,
+    "Nxd5": 0.0073,
+    "Ne4": 0.0006,
+    "c5": 0.0001,
+    "Qxd5": 0.0
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "cxd5",
+   "uci": "c4d5",
+   "ms": 0.0,
+   "loss": 0.3,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "Qxd5",
+   "uci": "d8d5",
+   "ms": 33.7,
+   "loss": 0.5,
+   "blunder": false,
+   "options": {
+    "Qxd5": 0.3208,
+    "Bb4+": 0.2855,
+    "c6": 0.0435,
+    "Bf5": 0.0422,
+    "Be7": 0.0362
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Be3",
+   "uci": "c1e3",
+   "ms": 0.0,
+   "loss": 4.1,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "Bb4+",
+   "uci": "f8b4",
+   "ms": 35.1,
+   "loss": 0.6,
+   "blunder": false,
+   "options": {
+    "Bb4+": 0.2508,
+    "Nc6": 0.2504,
+    "Ne4": 0.0677,
+    "Bd6": 0.0571,
+    "Be6": 0.0501
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Qd2",
+   "uci": "d1d2",
+   "ms": 0.0,
+   "loss": 4.9,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "Bxd2+",
+   "uci": "b4d2",
+   "ms": 33.6,
+   "loss": 0.3,
+   "blunder": false,
+   "options": {
+    "Bxd2+": 0.2993,
+    "Nc6": 0.169,
+    "Qa5": 0.0961,
+    "Qd6": 0.0816,
+    "a5": 0.0776
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Kxd2",
+   "uci": "e1d2",
+   "ms": 0.0,
+   "loss": 0.6,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "Qa5+",
+   "uci": "d5a5",
+   "ms": 34.0,
+   "loss": 0.7,
+   "blunder": false,
+   "options": {
+    "Qa5+": 0.4172,
+    "Nc6": 0.1857,
+    "Ne4+": 0.0929,
+    "O-O": 0.0694,
+    "Be6": 0.0639
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "b4",
+   "uci": "b2b4",
+   "ms": 0.0,
+   "loss": 1.2,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "Qxb4+",
+   "uci": "a5b4",
+   "ms": 34.7,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Qxb4+": 0.6804,
+    "Ne4+": 0.1931,
+    "Qa3": 0.053,
+    "Qb6": 0.0169,
+    "Qa4": 0.0146
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Kd3",
+   "uci": "d2d3",
+   "ms": 0.0,
+   "loss": 3.0,
+   "blunder": false,
+   "options": {}
+  },
+  {
+   "by": "model",
+   "san": "Bf5#",
+   "uci": "c8f5",
+   "ms": 35.0,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Bf5#": 0.7583,
+    "Qb2": 0.0546,
+    "Nc6": 0.0429,
+    "Qa3+": 0.0331,
+    "Nd5": 0.0329
+   }
+  }
+ ],
+ "pgn": "[Event \"Jev vs SLMs\"]\n[Site \"?\"]\n[Date \"2026.12.29\"]\n[Round \"?\"]\n[White \"Greedy\"]\n[Black \"night1\"]\n[Result \"0-1\"]\n[Termination \"checkmate\"]\n\n1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nxd5 exd5 5. cxd5 Qxd5 6. Be3 Bb4+ 7. Qd2 Bxd2+ 8. Kxd2 Qa5+ 9. b4 Qxb4+ 10. Kd3 Bf5# 0-1"
+}

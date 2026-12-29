@@ -2,10 +2,11 @@ import chess
 import pytest
 import torch
 
-from beat.encode import MOVES, move_number
+from beat import overlap, shards
+from beat.encode import MOVES, as_arrays, move_number
 
 post1 = pytest.importorskip("match.post1", reason="post 1's folder is not next door", exc_type=RuntimeError)
-from match import play  # noqa: E402
+from match import play, seen  # noqa: E402
 from match.players import BoardPlayer  # noqa: E402
 
 
@@ -45,3 +46,17 @@ def test_games_are_scored_for_the_model_and_kept(tmp_path, monkeypatch):
     assert first["score"] == {"0-1": 1.0, "1-0": 0.0, "1/2-1/2": 0.5}[first["result"]]
     assert play.saved_game(tmp_path, None or model, "random", "italian", False, 99) == first  # read back, not replayed
     assert "blunders model 0.0% / opponent 100.0%" in play.summary([first])
+
+
+def test_positions_the_model_faced_are_looked_up_in_the_training_files(tmp_path):
+    board = post1.check_moves(tuple(post1.OPENINGS["italian"].split()))
+    mine = next(iter(board.legal_moves)).uci()
+    game = {"opening": "italian", "plies": [{"by": "model", "uci": mine}]}
+    assert [b.fen() for b in seen.faced(game)] == [board.fen()]
+    squares = as_arrays([board])[0]
+    empty = as_arrays([chess.Board()])[0]
+    for name, kept in (("a", empty), ("b", squares)):
+        one = shards.build([(kept.tobytes(), bytes(5), {1: 50.0})])
+        shards.save(tmp_path / f"{name}.npz", one)
+    wanted = overlap.fingerprints(as_arrays([board, chess.Board("8/8/8/4k3/8/8/4K3/8 w - - 0 1")])[0])
+    assert seen.seen(sorted(tmp_path.glob("*.npz")), wanted).tolist() == [True, False]

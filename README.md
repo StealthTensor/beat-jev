@@ -76,6 +76,23 @@ judged by Stockfish. Part of its training data is made the same way as the test 
 needs [jev-vs-slm](https://github.com/StealthTensor/jev-vs-slm) next door. Nothing in it is used for
 training, and `tests/test_rules.py` checks that the training code never imports it.
 
+`night1`, 29 December 2026:
+
+| Opponent | Games | Won | Drawn | Lost | `night1` blunders | Opponent's blunders |
+|---|---:|---:|---:|---:|---:|---:|
+| Jev (`jev-latest:free`), plain question | 6 | 6 | 0 | 0 | 0.0% | 12.5% |
+| Jev (`jev-latest:free`), with post 1's extra line | 6 | 6 | 0 | 0 | 0.8% | 3.4% |
+| Script "careful" (follows the extra line, no AI) | 16 | 15 | 1 | 0 | 1.1% | 7.0% |
+| Script "greedy" (biggest capture) | 8 | 8 | 0 | 0 | 0.0% | 7.5% |
+
+Every win is a checkmate. The Jev games use three openings, each with both colours. `night1` never gets the
+extra line and doesn't look ahead. Blunders here are judged at depth 10, on the moves of these games, so they
+are not comparable with the 200 test positions.
+
+Is it only remembering? `match/seen.py` looks up every position the model faced: 43 of the 188 against Jev
+(23%) were in the training data. The other 145 were new to it. 12 games are enough to show who is stronger
+here, not by how much.
+
 ## Run
 
 ```bash
@@ -85,6 +102,7 @@ training, and `tests/test_rules.py` checks that the training code never imports 
 scripts/overnight.sh NAME --minutes 300 --until 05:15      # resumes, waits for power and the graphics card
 .venv/bin/python -m scripts.final_score NAME               # once
 .venv/bin/python -m match.play NAME careful                 # or greedy, random, jev-described, jev-facts
+.venv/bin/python -m match.seen                              # match positions it had trained on
 OMP_NUM_THREADS=1 .venv/bin/python -m pytest
 ```
 

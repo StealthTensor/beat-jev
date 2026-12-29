@@ -1,0 +1,235 @@
+{
+ "model": "night1",
+ "opponent": "jev-described",
+ "opening": "sicilian",
+ "modelColor": "white",
+ "jevModel": "jev-latest:free",
+ "result": "1-0",
+ "reason": "checkmate",
+ "score": 1.0,
+ "fullMoves": 11,
+ "plies": [
+  {
+   "by": "model",
+   "san": "Nxd4",
+   "uci": "f3d4",
+   "ms": 9.0,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Nxd4": 0.317,
+    "Qxd4": 0.1642,
+    "Bb5+": 0.1371,
+    "Bc4": 0.0688,
+    "c3": 0.0594
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Nc6",
+   "uci": "b8c6",
+   "ms": 394.8,
+   "loss": 0.7,
+   "blunder": false,
+   "options": {
+    "Nc6": 0.21,
+    "Nf6": 0.2,
+    "Qa5+": 0.18,
+    "d5": 0.14,
+    "Qb6": 0.06
+   }
+  },
+  {
+   "by": "model",
+   "san": "Nc3",
+   "uci": "b1c3",
+   "ms": 9.4,
+   "loss": 1.8,
+   "blunder": false,
+   "options": {
+    "Nc3": 0.19,
+    "c4": 0.1348,
+    "Be3": 0.1332,
+    "Be2": 0.0969,
+    "Nxc6": 0.0578
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Nxd4",
+   "uci": "c6d4",
+   "ms": 805.3,
+   "loss": 7.7,
+   "blunder": false,
+   "options": {
+    "Nxd4": 0.46,
+    "Nf6": 0.15,
+    "Ne5": 0.08,
+    "Bg4": 0.06,
+    "d5": 0.06
+   }
+  },
+  {
+   "by": "model",
+   "san": "Qxd4",
+   "uci": "d1d4",
+   "ms": 9.5,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Qxd4": 0.9999,
+    "Be3": 0.0,
+    "Nd5": 0.0,
+    "Nb5": 0.0,
+    "Bg5": 0.0
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Nf6",
+   "uci": "g8f6",
+   "ms": 403.1,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Nf6": 0.16,
+    "d5": 0.14,
+    "Qb6": 0.12,
+    "e5": 0.1,
+    "Bg4": 0.09
+   }
+  },
+  {
+   "by": "model",
+   "san": "Bg5",
+   "uci": "c1g5",
+   "ms": 10.1,
+   "loss": 0.4,
+   "blunder": false,
+   "options": {
+    "Bg5": 0.254,
+    "Be3": 0.2265,
+    "e5": 0.1138,
+    "Bb5+": 0.0805,
+    "f4": 0.0763
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Nxe4",
+   "uci": "f6e4",
+   "ms": 407.8,
+   "loss": 33.9,
+   "blunder": true,
+   "options": {
+    "Nxe4": 0.25,
+    "Bg4": 0.11,
+    "Ng4": 0.08,
+    "d5": 0.06,
+    "Qb6": 0.05
+   }
+  },
+  {
+   "by": "model",
+   "san": "Qxe4",
+   "uci": "d4e4",
+   "ms": 9.2,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Qxe4": 0.4499,
+    "Nxe4": 0.2977,
+    "Bb5+": 0.2173,
+    "Qa4+": 0.032,
+    "Bxe7": 0.0013
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Bg4",
+   "uci": "c8g4",
+   "ms": 438.4,
+   "loss": 4.4,
+   "blunder": false,
+   "options": {
+    "Bg4": 0.1,
+    "d5": 0.08,
+    "e5": 0.08,
+    "Qb6": 0.07,
+    "Be6": 0.07
+   }
+  },
+  {
+   "by": "model",
+   "san": "Qxg4",
+   "uci": "e4g4",
+   "ms": 10.0,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Qxg4": 0.6219,
+    "Bb5+": 0.2319,
+    "Qxb7": 0.0152,
+    "Bd3": 0.0119,
+    "Qa4+": 0.0117
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Rg8",
+   "uci": "h8g8",
+   "ms": 436.5,
+   "loss": 4.0,
+   "blunder": false,
+   "options": {
+    "Rg8": 0.14,
+    "Qb6": 0.1,
+    "g6": 0.09,
+    "d5": 0.08,
+    "Qa5": 0.07
+   }
+  },
+  {
+   "by": "model",
+   "san": "Bb5+",
+   "uci": "f1b5",
+   "ms": 21.1,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Bb5+": 0.6761,
+    "Qa4+": 0.1068,
+    "O-O-O": 0.0178,
+    "Bc4": 0.0115,
+    "Nd5": 0.0096
+   }
+  },
+  {
+   "by": "opponent",
+   "san": "Qd7",
+   "uci": "d8d7",
+   "ms": 0.0,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Qd7": 1.0
+   }
+  },
+  {
+   "by": "model",
+   "san": "Qxd7#",
+   "uci": "g4d7",
+   "ms": 26.7,
+   "loss": 0.0,
+   "blunder": false,
+   "options": {
+    "Qxd7#": 0.4971,
+    "Bxd7+": 0.2199,
+    "Qa4": 0.0147,
+    "O-O-O": 0.0121,
+    "h3": 0.0101
+   }
+  }
+ ],
+ "pgn": "[Event \"Jev vs SLMs\"]\n[Site \"?\"]\n[Date \"2026.12.29\"]\n[Round \"?\"]\n[White \"night1\"]\n[Black \"Jev\"]\n[Result \"1-0\"]\n[Termination \"checkmate\"]\n\n1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nc6 5. Nc3 Nxd4 6. Qxd4 Nf6 7. Bg5 Nxe4 8. Qxe4 Bg4 9. Qxg4 Rg8 10. Bb5+ Qd7 11. Qxd7# 1-0"
+}
