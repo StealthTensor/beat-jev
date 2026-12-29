@@ -65,7 +65,7 @@ def test_positions_the_model_faced_are_looked_up_in_the_training_files(tmp_path)
     assert seen.seen(sorted(tmp_path.glob("*.npz")), wanted).tolist() == [True, False]
 
 
-def test_a_match_needs_no_graphics_card(tmp_path, monkeypatch, capsys):
+def test_a_match_needs_no_graphics_card(monkeypatch, capsys):
     asked = []
     monkeypatch.setattr(play, "load_finished", lambda name, device: asked.append(device) or (Favours(0), 1.0))
     monkeypatch.setattr(play, "saved_game", lambda *_: {"score": 1.0, "plies": []})
