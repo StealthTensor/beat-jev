@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import sys
 from multiprocessing import Pool
 
 import chess
@@ -52,6 +53,8 @@ def main() -> None:
     parser.add_argument("--count", type=int, default=1000)
     parser.add_argument("--workers", type=int, default=6)
     options = parser.parse_args()
+    if VALIDATION.exists():
+        sys.exit(f"{VALIDATION} is already there; scores on another set could not be compared, so move it away first")
     items: list[dict] = []
     with Pool(options.workers) as pool:
         for game in pool.imap_unordered(one_game, range(FIRST_SEED, FIRST_SEED + options.count)):
