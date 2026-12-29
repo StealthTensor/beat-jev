@@ -39,7 +39,15 @@ Stockfish says how much winning chance each move throws away compared with the b
 | *Script "careful"* | 22% | 10.1 (8.6 to 11.6) |
 | *Random moves* | 59% | 24.1 (22.3 to 25.9) |
 
-**Why 3 to 5?** The table uses part 1's quick judge, Stockfish at depth 9. It finds 3.0% blunders for `night1` (95% interval 1.0% to 5.5%). Judged again at depth 16, the same moves hold 5.0% blunders and lose 2.6 points. Part 1's players also look about two points worse under the deeper judge, and the order stays the same. The deeper check was done once and only its totals were kept, so unlike the other numbers it can't be checked from [`results/`](results).
+**Why 3 to 5?** The table uses part 1's quick judge, Stockfish at depth 9. It finds 3.0% blunders for `night1` (95% interval 1.0% to 5.5%). The slower judge, depth 16, is stricter with the same moves:
+
+| Player | Blunders, depth 16 | Lost per move, depth 16 |
+|---|---:|---:|
+| **`night1`** | 4.5% | 2.5 |
+| Jev, plain question | 53.5% | 23.7 |
+| Jev, with the extra line | 24.0% | 9.9 |
+
+An earlier run of the slower judge found 10 blunders for `night1` instead of 9, because Stockfish's answer depends a little on what it looked at before. The saved run ([`results/deep-check.json`](results/deep-check.json)) clears its memory before every question, so it can be repeated.
 
 The model was scored on these positions once, after training. The script that does it refuses to run twice for the same model.
 
@@ -122,7 +130,7 @@ In the code, part 1 is called "post 1".
 ## Data, licences and credits
 
 - **Training data:** [Lichess evaluations](https://database.lichess.org/#evals) (CC0). The verdicts, there and in the project's own games, are by [Stockfish](https://stockfishchess.org).
-- **Design:** the attention patterns follow [Chessformer](https://arxiv.org/abs/2605.19091). The rest of the model and the training settings follow [Pawn](https://huggingface.co/d3xvn/pawn) by Deven Joshi (MIT licence), a chess model of under a million weights that is worth a look. Learning from Stockfish's scores without any search goes back to [Amortized Planning with Large-Scale Transformers](https://arxiv.org/abs/2402.04494).
+- **Design:** the attention patterns follow [Chessformer](https://arxiv.org/abs/2605.19091). The rest of the model and the training settings follow [Pawn](https://huggingface.co/d3xvn/pawn) by Deven Joshi (MIT, notice in [`licenses/`](licenses)), a chess model of under a million weights that is worth a look. Learning from Stockfish's scores without any search goes back to [Amortized Planning with Large-Scale Transformers](https://arxiv.org/abs/2402.04494).
 - **Tools:** chess rules by [python-chess](https://github.com/niklasf/python-chess), training with [PyTorch](https://pytorch.org).
 - **Pilot:** [LFM3 1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B) by Liquid AI (LFM Open License v1.0).
 

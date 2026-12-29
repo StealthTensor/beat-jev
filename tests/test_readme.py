@@ -1,7 +1,6 @@
 """Every number in the README and in docs/pilot.md that a saved result can back.
 
-Not covered, because no file in results/ holds them: the second look at depth 16 (5.0% and 2.6 points),
-the pilot's row for the "careful" script, and the 32 and 1.2 million positions in data/.
+Not covered, because no file in results/ holds them: the pilot's row for the "careful" script, and the 32 and 1.2 million positions in data/.
 """
 import json
 import re
@@ -81,6 +80,13 @@ def test_the_one_score_on_the_test_positions():
     assert f"| night1 | 3 to 5 in 100 | {rounded(final['loss'], 1)} ({low} to {high}) |" in README
     low, high = (rounded(value, 1) for value in final["blunders_95"])
     assert f"It finds {rounded(final['blunders'], 1)}% blunders for night1 (95% interval {low}% to {high}%)" in README
+
+
+def test_the_deeper_check():
+    players = saved("deep-check.json")["players"]
+    table = [f"| {name} | {rounded(player['blunders'], 1)}% | {rounded(player['lost'], 1)} |"
+             for name, player in players.items()]
+    assert "| Player | Blunders, depth 16 | Lost per move, depth 16 | |---|---:|---:| " + " ".join(table) in README
 
 
 def test_the_lower_number_never_stands_alone():
