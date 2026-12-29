@@ -6,7 +6,10 @@ from datetime import datetime, timedelta
 import pytest
 import torch
 
+from beat.board_model import BoardModel, Shape
 from scripts import train
+
+OPTIONS = {"kind": "board", "width": 32, "layers": 1, "heads": 2, "patterns": 2}
 
 
 class PretendRun:
@@ -67,3 +70,26 @@ def test_steps_aside_when_somebody_else_needs_the_card(monkeypatch):
     run = PretendRun(minutes=1000)
     assert train.train(run) == train.NOT_NOW
     assert run.saves == 1
+
+
+def checkpoint(folder, change=lambda weights: weights):
+    model = BoardModel(Shape(32, 1, 2, 2))
+    weights = {name: p.detach() + 1 for name, p in model.named_parameters()}
+    (folder / "runs/small").mkdir(parents=True)
+    torch.save({"options": OPTIONS, "average": change(weights), "seconds": 120.0}, folder / "runs/small/checkpoint.pt")
+    return weights
+
+
+def test_a_finished_model_comes_back_with_its_averaged_weights(tmp_path, monkeypatch):
+    monkeypatch.setattr(train, "ROOT", tmp_path)
+    weights = checkpoint(tmp_path)
+    model, minutes = train.load_finished("small", "cpu")
+    assert minutes == 2 and not model.training
+    assert all(torch.equal(p, weights[name]) for name, p in model.named_parameters())
+
+
+def test_a_checkpoint_with_a_missing_weight_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(train, "ROOT", tmp_path)
+    checkpoint(tmp_path, lambda weights: {name: w for name, w in weights.items() if name != "blocks.0.qkv.weight"})
+    with pytest.raises(ValueError, match="blocks.0.qkv.weight"):
+        train.load_finished("small", "cpu")

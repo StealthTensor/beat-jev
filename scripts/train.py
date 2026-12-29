@@ -45,12 +45,20 @@ def trained_weights(model: torch.nn.Module) -> dict[str, torch.Tensor]:
     return {name: p.detach() for name, p in model.named_parameters() if p.requires_grad}
 
 
-def load_finished(name: str) -> tuple[torch.nn.Module, float]:
+def fill(model: torch.nn.Module, weights: dict[str, torch.Tensor]) -> None:
+    """Load every trained weight. Only weights that never train may be missing from `weights`."""
+    wrong = trained_weights(model).keys() ^ weights.keys()
+    if wrong:
+        raise ValueError(f"the saved weights do not fit this model: {', '.join(sorted(wrong)[:5])}")
+    model.load_state_dict(weights, strict=False)
+
+
+def load_finished(name: str, device: str = "cuda") -> tuple[torch.nn.Module, float]:
     """The averaged model of a run, ready to choose moves, and how many minutes it trained."""
     saved = torch.load(ROOT / "runs" / name / "checkpoint.pt", map_location="cpu", weights_only=True)
     model = build(argparse.Namespace(**saved["options"]))
-    model.load_state_dict(saved["average"], strict=False)
-    return model.cuda().eval(), saved["seconds"] / 60
+    fill(model, saved["average"])
+    return model.to(device).eval(), saved["seconds"] / 60
 
 
 class Run:
@@ -73,7 +81,7 @@ class Run:
         if not path.exists():
             return
         saved = torch.load(path, map_location="cuda", weights_only=True)
-        self.model.load_state_dict(saved["model"], strict=False)
+        fill(self.model, saved["model"])
         self.average = saved["average"]
         for opt, state in zip(self.optimisers, saved["optimisers"]):
             opt.load_state_dict(state)
