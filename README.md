@@ -2,15 +2,18 @@
 
 **I trained a small chess model from zero, overnight, on my laptop. Then it played Jev 12 times and won all 12 games.**
 
-Jev is a hosted AI by TypeSafe AI. It doesn't write, it only picks from a list. [Part 1](https://github.com/StealthTensor/jev-vs-slm) tested how well it picks chess moves. This is part 2: can a model trained on one laptop pick better ones?
+[![tests](https://github.com/StealthTensor/beat-jev/actions/workflows/tests.yml/badge.svg)](https://github.com/StealthTensor/beat-jev/actions/workflows/tests.yml)
+
+<p align="center"><img src="docs/img/demo.gif" alt="My model plays White against Jev, takes its queen on move 6 and checkmates it on move 10" width="420"></p>
+<p align="center"><sub>One of the 12 games. The bars are my model's scores for its best moves, the win chance is Stockfish's.<br>The heckler is Qwen, a small chatbot that lost to Jev in part 1. The words are its own.</sub></p>
+
+Jev is a hosted AI by TypeSafe AI. It doesn't write, it only picks from a list. [Part 1](https://github.com/StealthTensor/jev-vs-slm) tested how well it picks chess moves. This is part 2: can a model trained on one laptop pick better ones? You can [play against it yourself](#run-it).
 
 ## The short version
 
 - **At chess, yes.** The model, called `night1`, won 12 of 12 games against Jev, all by checkmate.
 - **It makes far fewer big mistakes.** On the 200 positions from part 1 it blunders on 3 to 5 in 100 moves. Jev blunders on 53 in 100, or 23 with a script that warns it about danger. `night1` gets no warnings.
 - **Chess is all it can do.** It has 7.4 million weights and learned for 5.5 hours from Stockfish, a very strong chess program. Jev can choose between options on all kinds of topics. For one narrow task with good examples, a small model of your own can be the better choice.
-
-A short film of the training night and one of the games is coming.
 
 ## Results
 
@@ -75,6 +78,9 @@ flowchart LR
 - **The night:** 57 million positions drawn in 5.5 hours, on an RTX 4050 laptop card with 6 GB.
 - **The checks on the way:** 999 validation positions from 363 other games, made like the test set. At the end it lost 1.89 points per move there, with 2.5% blunders by the quick judge.
 
+<p align="center"><img src="docs/img/learning.png" alt="Line chart: blunders per 100 moves fall from 7.0 after 16 minutes to 2.5 at the end of the night, with bumps on the way" width="640"></p>
+<p align="center"><sub>Every check of that night, from <a href="results/pilots.json"><code>results/pilots.json</code></a>. Random moves blunder on 53 in 100 of these positions.</sub></p>
+
 A short pilot chose this design over a fine-tuned language model, LFM3 1.7B: [`docs/pilot.md`](docs/pilot.md).
 
 Three rules, checked by tests:
@@ -94,7 +100,7 @@ Three rules, checked by tests:
 
 ## Run it
 
-You need Linux and [uv](https://docs.astral.sh/uv/). Playing works without a graphics card.
+You need Linux, [uv](https://docs.astral.sh/uv/) and about 1.2 GB of disk, nearly all of it for PyTorch. Playing works without a graphics card.
 
 ```bash
 git clone https://github.com/StealthTensor/beat-jev && cd beat-jev
@@ -108,10 +114,16 @@ Download the trained model (30 MB) and play:
 curl -L --create-dirs -o models/night1.safetensors https://github.com/StealthTensor/beat-jev/releases/download/v1.0/night1.safetensors
 .venv/bin/python -m scripts.play                        # play against it in the terminal
 .venv/bin/python -m scripts.play --color black
-.venv/bin/python -m scripts.play --fen "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 4 4"
+.venv/bin/python -m scripts.play --fen "r1bk2nr/pppp1Qpp/8/8/2B1P2N/3p4/PP1P1KPP/RNB4R w - - 1 10"
 ```
 
-The last one prints its three best moves in that position and how sure it is of each.
+The last one asks for its three best moves in one position, here just before the end of the game above:
+
+```
+Qf8#     96.0%
+Qxg7      1.3%
+Nf5       0.7%
+```
 
 To train your own model in one night, follow [`docs/training.md`](docs/training.md).
 
