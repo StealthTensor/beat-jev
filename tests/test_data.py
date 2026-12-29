@@ -1,11 +1,13 @@
+import random
+
 import chess
 import numpy as np
 import polars as pl
 import pytest
 import torch
 
-from beat import shards
-from beat.batches import Batch, OnDevice, load_chunk, mirror
+from beat import batches, shards
+from beat.batches import Batch, OnDevice, load_chunk, mirror, stream
 from beat.encode import encode_board, legal_numbers, move_number
 from beat.lichess import best_analysis, fix_castling, judged, positions
 
@@ -56,7 +58,6 @@ def test_positions_with_castling_rights_are_never_mirrored():
 
 
 def test_missing_data_is_an_error(tmp_path):
-    import random
     with pytest.raises(FileNotFoundError):
         load_chunk({tmp_path: 1.0}, random.Random(0))
 
@@ -93,9 +94,27 @@ def test_cut_off_positions_at_block_edges_are_dropped():
 
 
 def test_a_heavier_folder_is_seen_more_often(tmp_path):
-    import random
     board = encode_board(chess.Board())
     for name, move, count in (("plain", 1, 300), ("own", 2, 100)):
         shards.save(tmp_path / name / "a.npz", shards.build([(*board, {move: 50.0})] * count))
     chunk = load_chunk({tmp_path / "plain": 1.0, tmp_path / "own": 3.0}, random.Random(0))
     assert (chunk.moves == 1).sum() == 300 and (chunk.moves == 2).sum() == 100  # both used up, asked for equal parts
+
+
+def test_too_few_positions_for_one_batch_is_an_error_not_an_endless_wait(tmp_path):
+    shards.save(tmp_path / "a.npz", small_shard())
+    with pytest.raises(ValueError, match="2 positions"):
+        next(stream({tmp_path: 1.0}, batch_size=3, device="cpu", seed=0))
+
+
+def test_batches_keep_coming_after_the_first_chunk(tmp_path):
+    shards.save(tmp_path / "a.npz", small_shard())
+    source = stream({tmp_path: 1.0}, batch_size=2, device="cpu", seed=0)
+    assert [len(next(source)) for _ in range(3)] == [2, 2, 2]
+
+
+def test_a_folder_too_small_to_get_a_share_is_left_out(tmp_path, monkeypatch):
+    monkeypatch.setattr(batches, "CHUNK", 2)
+    for name in ("big", "tiny"):
+        shards.save(tmp_path / name / "a.npz", small_shard())
+    assert len(load_chunk({tmp_path / "big": 1.0, tmp_path / "tiny": 0.001}, random.Random(0))) == 2

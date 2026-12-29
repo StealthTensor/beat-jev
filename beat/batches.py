@@ -59,7 +59,8 @@ def load_chunk(sources: dict[Path, float], rng: random.Random) -> shards.Shard:
     total = sum(pull.values())
     if not total:
         raise FileNotFoundError(f"no training files in {[str(folder) for folder in sources]}")
-    return shards.join([sample(found[folder], round(CHUNK * amount / total), rng) for folder, amount in pull.items() if amount])
+    wanted = {folder: round(CHUNK * amount / total) for folder, amount in pull.items()}
+    return shards.join([sample(found[folder], count, rng) for folder, count in wanted.items() if count])
 
 
 def mirror(batch: Batch, chosen: Tensor) -> Batch:
@@ -117,6 +118,8 @@ def stream(sources: dict[Path, float], batch_size: int, device: str, seed: int) 
         chunk = ready.get()
         if isinstance(chunk, Exception):
             raise chunk
+        if len(chunk) < batch_size:
+            raise ValueError(f"only {len(chunk)} positions to train on, fewer than one batch of {batch_size}")
         data = OnDevice(chunk, device)
         for rows in torch.randperm(len(data), device=device).split(batch_size):
             if len(rows) == batch_size:
